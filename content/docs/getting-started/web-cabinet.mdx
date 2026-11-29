@@ -267,6 +267,20 @@ Replace `cabinet.domain.com` with your cabinet domain.
 
 </Section>
 
+<Section title="Step 8: Connect guide" description="One guide for the cabinet and the subscription page" icon="BookOpen">
+
+The connect guide is edited in the dashboard: “Settings” → “Web cabinet”, the “Connect guide” card. The Remnawave subscription page shows the same guide: on save, Remnashop writes the apps into the linked subscription page config in the Remnawave panel.
+
+* **The primary guide** is linked to the `Default` config and is shown to every customer.
+* **Extra guides** — “Create” (a new config in the panel) or “Link to a panel config” (the existing config's content is copied once). A customer gets the guide of their external squad: in the Remnawave panel pick the subscription page config on the external squad, and set the external squad on the plan.
+* Remnashop is the source: apps edited directly in the Remnawave panel are overwritten on the next save in Remnashop. The card warns when the config was changed in the panel.
+
+<Callout type="warn">
+The subscription page (`remnawave/subscription-page`) reads its configs only at startup. After saving a guide or creating a new one, restart its container (in a standard Remnawave install: `docker compose restart remnawave-subscription-page`). Keep `SUBPAGE_CONFIG_UUID` at its default, otherwise the subscription page shows one config to everyone while the cabinet picks the guide by squad.
+</Callout>
+
+</Section>
+
 <Section title="Check" description="The cabinet opens by its domain" icon="CircleCheck">
 
 Open `https://cabinet.domain.com` in a browser, the cabinet's sign-in page should appear. Sign in with any enabled method.
