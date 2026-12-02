@@ -76,7 +76,7 @@ sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32 | tr
 ```
 
 ```bash title="Generate passwords"
-sed -i "s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 24 | tr -d '\n')|" .env && sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24 | tr -d '\n')|" .env
+sed -i "s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env && sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
 ```
 
 <Callout type="warn">
@@ -280,7 +280,7 @@ Dynamic routing — handy if Traefik already runs on the server
 
 Once the reverse proxy is set up, open `https://shop.domain.com` (the `APP_DOMAIN` domain) in your browser and create the owner account.
 
-Then connect the Telegram bot: in the dashboard open “Settings” → “Telegram bot”, paste the token from [@BotFather](https://t.me/BotFather), generate the webhook secret token and apply the changes.
+Then connect the Telegram bot: in the dashboard open “Settings” → “Telegram bot”, paste the token from [@BotFather](https://t.me/BotFather), save and press “Restart”. The webhook secret is created automatically on the first save.
 
 <Callout type="idea">
 The owner account can be created only once. After that, sign-up in the dashboard is closed.

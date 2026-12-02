@@ -69,7 +69,7 @@ Copy these values from `.env.old` unchanged:
 * `BOT_OWNER_ID` — append it to the end of the file. The migration uses it only to find the owner; without it, the user with the owner role in the old version becomes the owner. Before 0.7 this variable was called `BOT_DEV_ID` — copy its value into `BOT_OWNER_ID`.
 
 ```bash title="Redis password, if the old version had none"
-sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24 | tr -d '\n')|" .env
+sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
 ```
 
 Don't copy `BOT_TOKEN`, `BOT_SECRET_TOKEN` or the other removed variables (listed below) — they are no longer read.
@@ -96,7 +96,7 @@ On a large database the migration may take over 10 minutes. If `docker compose u
 
 **Step 6. Sign in to the dashboard**
 
-Open `https://shop.domain.com` (the domain from `APP_DOMAIN`) in a browser and set the owner's login and password — they are attached to the migrated owner account with all its data. Then in Settings → Telegram bot paste the bot token, generate the webhook secret and restart the bot with the dashboard button. You can remove `BOT_OWNER_ID` from `.env` afterwards.
+Open `https://shop.domain.com` (the domain from `APP_DOMAIN`) in a browser and set the owner's login and password — they are attached to the migrated owner account with all its data. Then in Settings → Telegram bot paste the bot token, save and restart the bot with the “Restart” button — the webhook secret is created automatically on the first save. You can remove `BOT_OWNER_ID` from `.env` afterwards.
 
 **Step 7. Delete the old-version data**
 
@@ -133,6 +133,6 @@ The rollback brings the old-version data back as it was before the migration: ev
 
 Removed: `BOT_TOKEN`, `BOT_DEV_ID`, `BOT_SECRET_TOKEN`, `BOT_PROXY_URL`, `BOT_SUPPORT_USERNAME`, `BOT_MINI_APP`, `BOT_SETUP_COMMANDS`, `BOT_USE_BANNERS`, `BOT_RESET_WEBHOOK`, `BOT_DROP_PENDING_UPDATES`, `APP_LOCALES`, `APP_DEFAULT_LOCALE`, `APP_SWAGGER_ENABLED`.
 
-Added: `APP_JWT_SECRET` (required), `APP_SECURE_COOKIES`, `APP_METRICS_ENABLED`, `APP_WORKERS`, `CABINET_DOMAIN`, `CABINET_PROXY_SECRET`, `WORKER_PROCESSES`, `WORKER_MAX_ASYNC_TASKS`, `DATABASE_MAX_CONNECTIONS`, database timeouts, `BOT_API_URL`, `REMNAWAVE_USERNAME_PREFIX`, `COMPOSE_PROFILES`, `ADMIN_API_PORT` — see [environment variables](/docs/getting-started/environment).
+Added: `APP_JWT_SECRET` (required), `APP_SECURE_COOKIES`, `APP_METRICS_ENABLED`, `APP_METRICS_PORT`, `APP_WORKERS`, `CABINET_DOMAIN`, `CABINET_PROXY_SECRET`, `WORKER_PROCESSES`, `WORKER_MAX_ASYNC_TASKS`, `DATABASE_MAX_CONNECTIONS`, database timeouts, `BOT_API_URL`, `REMNAWAVE_USERNAME_PREFIX`, `COMPOSE_PROFILES`, `ADMIN_API_PORT` — see [environment variables](/docs/getting-started/environment).
 
 </Section>

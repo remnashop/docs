@@ -145,7 +145,7 @@ Without the bot container these don't work:
 
 Cabinet sign-in through Telegram OAuth, Google, Yandex and email codes works as usual.
 
-While no bot token is set, customer notifications go by email, and admin notifications to the dashboard and by web push.
+While no bot token is set, customer notifications go by email (and by web push to those who turned notifications on in the cabinet), and admin notifications to the dashboard and by web push.
 
 <Callout type="warn">
 Don't set a bot token in the dashboard while the bot is off: without a running container the webhook is never set, and “Needs attention” shows a “Telegram bot webhook is not working” warning. The process card in the overview marks `telegram` as not running — that's expected.
