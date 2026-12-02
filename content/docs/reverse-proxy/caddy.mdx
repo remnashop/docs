@@ -76,15 +76,6 @@ Do not replace the existing configuration — only add the Remnashop site block 
 </Callout>
 
 ```text title="Caddyfile"
-# PANEL
-https://REPLACE_WITH_YOUR_DOMAIN {
-        reverse_proxy * http://remnawave:3000
-}
-# SUBSCRIPTION PAGE
-https://SUBSCRIPTION_PAGE_DOMAIN {
-        reverse_proxy * http://remnawave-subscription-page:3010
-}
-# REMNASHOP
 https://SHOP_DOMAIN {
         encode
         handle /api/v1/telegram {
@@ -96,11 +87,6 @@ https://SHOP_DOMAIN {
         handle {
                 reverse_proxy http://remnashop:5000
         }
-}
-# CATCH-ALL
-:443 {
-    tls internal
-    respond 204
 }
 ```
 

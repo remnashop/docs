@@ -76,15 +76,6 @@ cd /opt/remnawave/caddy && nano Caddyfile
 </Callout>
 
 ```text title="Caddyfile"
-# ПАНЕЛЬ
-https://REPLACE_WITH_YOUR_DOMAIN {
-        reverse_proxy * http://remnawave:3000
-}
-# СТРАНИЦА ПОДПИСОК
-https://SUBSCRIPTION_PAGE_DOMAIN {
-        reverse_proxy * http://remnawave-subscription-page:3010
-}
-# REMNASHOP
 https://SHOP_DOMAIN {
         encode
         handle /api/v1/telegram {
@@ -96,11 +87,6 @@ https://SHOP_DOMAIN {
         handle {
                 reverse_proxy http://remnashop:5000
         }
-}
-# CATCH-ALL
-:443 {
-    tls internal
-    respond 204
 }
 ```
 

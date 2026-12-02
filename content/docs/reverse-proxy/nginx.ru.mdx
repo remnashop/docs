@@ -142,14 +142,6 @@ cd /opt/remnawave/nginx && nano nginx.conf
 Добавьте upstream-блоки Remnashop в начало файла:
 
 ```nginx title="nginx.conf"
-upstream remnawave {
-    server remnawave:3000;
-}
-
-upstream remnawave-subscription-page {
-    server remnawave-subscription-page:3010;
-}
-
 upstream remnashop {
     server remnashop:5000;
 }
