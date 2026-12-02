@@ -27,6 +27,12 @@ cd /opt/remnashop/cabinet && docker compose pull && docker compose down && docke
 
 </Section>
 
+<Section title="Страница подписки" description="Страница по ссылке подписки" icon="Smartphone">
+
+См. [страницу подписки](/ru/docs/getting-started/subscription-page#обновление).
+
+</Section>
+
 <Section title="Переход с 0.x на 1.0" description="Новая архитектура, перенос старой базы" icon="TriangleAlert">
 
 В 1.0 полностью изменилась архитектура, поэтому команда обновления выше для перехода не подходит. Инструкция подходит для любой версии 0.x, начиная с 0.1.0. Старая база переносится автоматически при первом запуске 1.0: перед переносом Remnashop сам делает подписанную резервную копию в `backups/`, а старые таблицы сохраняет в отдельной схеме `legacy` — до их удаления перенос можно откатить.
@@ -69,7 +75,7 @@ curl -o .env https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/ma
 * `BOT_OWNER_ID` — допишите в конец файла. Он нужен только при переносе, чтобы понять, кто владелец; без него владельцем станет пользователь с ролью владельца из старой версии. До 0.7 эта переменная называлась `BOT_DEV_ID` — перенесите её значение в `BOT_OWNER_ID`.
 
 ```bash title="Пароль Redis, если в старой версии его не было"
-sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24 | tr -d '\n')|" .env
+sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
 ```
 
 `BOT_TOKEN`, `BOT_SECRET_TOKEN` и остальные удалённые переменные (список ниже) не переносите — они больше не читаются.
@@ -96,7 +102,7 @@ docker compose pull && docker compose up -d --remove-orphans && docker compose l
 
 **Шаг 6. Войдите в панель управления**
 
-Откройте в браузере `https://shop.domain.com` (домен из `APP_DOMAIN`) и задайте логин и пароль владельца — они привяжутся к перенесённому аккаунту владельца со всеми его данными. Затем в «Настройки» → «Telegram-бот» вставьте токен бота, сгенерируйте секрет вебхука и перезапустите бота кнопкой в панели управления. `BOT_OWNER_ID` из `.env` после этого можно удалить.
+Откройте в браузере `https://shop.domain.com` (домен из `APP_DOMAIN`) и задайте логин и пароль владельца — они привяжутся к перенесённому аккаунту владельца со всеми его данными. Затем в «Настройки» → «Telegram-бот» вставьте токен бота, сохраните и перезапустите бота кнопкой «Перезапустить» — секрет вебхука создаётся автоматически при первом сохранении. `BOT_OWNER_ID` из `.env` после этого можно удалить.
 
 **Шаг 7. Удалите данные старой версии**
 
@@ -133,6 +139,6 @@ mv .env.old .env && mv docker-compose.old.yml docker-compose.yml && docker compo
 
 Удалены: `BOT_TOKEN`, `BOT_DEV_ID`, `BOT_SECRET_TOKEN`, `BOT_PROXY_URL`, `BOT_SUPPORT_USERNAME`, `BOT_MINI_APP`, `BOT_SETUP_COMMANDS`, `BOT_USE_BANNERS`, `BOT_RESET_WEBHOOK`, `BOT_DROP_PENDING_UPDATES`, `APP_LOCALES`, `APP_DEFAULT_LOCALE`, `APP_SWAGGER_ENABLED`.
 
-Добавлены: `APP_JWT_SECRET` (обязательна), `APP_SECURE_COOKIES`, `APP_METRICS_ENABLED`, `APP_WORKERS`, `CABINET_DOMAIN`, `CABINET_PROXY_SECRET`, `WORKER_PROCESSES`, `WORKER_MAX_ASYNC_TASKS`, `DATABASE_MAX_CONNECTIONS`, таймауты базы данных, `BOT_API_URL`, `REMNAWAVE_USERNAME_PREFIX`, `COMPOSE_PROFILES`, `ADMIN_API_PORT` — описание в [переменных окружения](/ru/docs/getting-started/environment).
+Добавлены: `APP_JWT_SECRET` (обязательна), `APP_SECURE_COOKIES`, `APP_METRICS_ENABLED`, `APP_METRICS_PORT`, `APP_WORKERS`, `CABINET_DOMAIN`, `CABINET_PROXY_SECRET`, `WORKER_PROCESSES`, `WORKER_MAX_ASYNC_TASKS`, `DATABASE_MAX_CONNECTIONS`, таймауты базы данных, `BOT_API_URL`, `REMNAWAVE_USERNAME_PREFIX`, `COMPOSE_PROFILES`, `ADMIN_API_PORT` — описание в [переменных окружения](/ru/docs/getting-started/environment).
 
 </Section>

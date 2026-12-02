@@ -39,7 +39,7 @@ const ru: Landing = {
     },
     {
       icon: 'CreditCard',
-      title: '23 платёжных шлюза',
+      title: '26 платёжных шлюзов',
       description: 'Telegram Stars, YooKassa, CryptoPay, Cryptomus, Heleket, Valutix и другие. Гибкая система ценообразования.',
     },
     {
@@ -108,7 +108,7 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop
       {
         title: 'Заполнить .env',
         hint: 'Затем укажите домен и доступ к панели Remnawave: API-токен и секрет вебхука. Сохраните APP_CRYPT_KEY в надёжном месте: его нельзя менять после первого запуска.',
-        code: `sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32)|; s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\\n')|; s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 24)|; s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24)|" .env`,
+        code: `sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32)|; s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\\n')|; s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 32)|; s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32)|" .env`,
       },
       {
         title: 'Запустить',
@@ -139,7 +139,7 @@ const en: Landing = {
     },
     {
       icon: 'CreditCard',
-      title: '23 payment gateways',
+      title: '26 payment gateways',
       description: 'Telegram Stars, YooKassa, CryptoPay, Cryptomus, Heleket, Valutix and more. A flexible pricing system.',
     },
     {
@@ -208,7 +208,7 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop
       {
         title: 'Fill in .env',
         hint: 'Then set the domain and access to the Remnawave panel: the API token and the webhook secret. Keep APP_CRYPT_KEY somewhere safe: it must never change after the first start.',
-        code: `sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32)|; s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\\n')|; s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 24)|; s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24)|" .env`,
+        code: `sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32)|; s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\\n')|; s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 32)|; s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32)|" .env`,
       },
       {
         title: 'Start it',

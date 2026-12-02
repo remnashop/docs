@@ -279,6 +279,10 @@ The connect guide is edited in the dashboard: “Settings” → “Web cabinet�
 The subscription page (`remnawave/subscription-page`) reads its configs only at startup. After saving a guide or creating a new one, restart its container (in a standard Remnawave install: `docker compose restart remnawave-subscription-page`). Keep `SUBPAGE_CONFIG_UUID` at its default, otherwise the subscription page shows one config to everyone while the cabinet picks the guide by squad.
 </Callout>
 
+<Callout type="idea">
+The subscription page can take the cabinet's style — see [subscription page](/docs/getting-started/subscription-page).
+</Callout>
+
 </Section>
 
 <Section title="Check" description="The cabinet opens by its domain" icon="CircleCheck">

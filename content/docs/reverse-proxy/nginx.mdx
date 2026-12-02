@@ -142,14 +142,6 @@ Do not replace the existing configuration — only add the Remnashop blocks to i
 Add the Remnashop upstream blocks at the top of the file:
 
 ```nginx title="nginx.conf"
-upstream remnawave {
-    server remnawave:3000;
-}
-
-upstream remnawave-subscription-page {
-    server remnawave-subscription-page:3010;
-}
-
 upstream remnashop {
     server remnashop:5000;
 }
