@@ -74,7 +74,9 @@ To go back to the stock page, restore the previous image or remove the `volumes`
 
 <Section title="Configuration" description="Links and look in remnashop.json" icon="FileCog">
 
-The title, logo and support link come by default from the branding settings of the subscription page config in the Remnawave panel. Everything else goes in a `remnashop.json` file. Every key is optional:
+By default the page takes the title, logo and support link from the branding of the subscription page config in the Remnawave panel. Remnashop writes them there itself every time the connect guide is saved: the web cabinet's name and logo from “Settings” → “Appearance” and the support link from the shop settings (“Support on Telegram” or “Support in the browser”). A field the shop has none for keeps the panel's value.
+
+Everything else goes in a `remnashop.json` file. Every key is optional:
 
 ```json title="remnashop.json"
 {
@@ -97,11 +99,11 @@ The title, logo and support link come by default from the branding settings of t
 
 | Key | What it does |
 | --- | ------------ |
-| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes the shop's look through the cabinet: name, logo, accent colour and shader from “Settings” → “Appearance” → “Web cabinet”. |
+| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes through the cabinet the shop's look (name, logo, accent colour and shader from “Settings” → “Appearance” → “Web cabinet”) and its contacts: the bot and the support link. Customers see only the cabinet's public address, never the dashboard's. |
 | `renewUrl` | The renew button on an expired or limited subscription. Without it, the cabinet's purchase page (`cabinetUrl` + `/purchase`); without a cabinet, the bot. |
-| `botUrl` | The bot button under the subscription. |
-| `supportUrl` | The support button in the header. Without it, the panel config's support link. |
-| `appearance` | The same look fields set by hand; each one set here wins over the cabinet's. An invalid colour, link or flag is ignored. |
+| `botUrl` | The bot button under the subscription. Without it, the shop's bot. |
+| `supportUrl` | The support button in the header. Without it, the shop's support link, then the panel config's. |
+| `appearance` | The same look fields set by hand; each one set here wins over the cabinet's. Logos are tried in order — yours, the cabinet's, the panel config's — until one loads. An invalid colour, link or flag is ignored. |
 
 <Tabs items={['Image', 'Frontend only']}>
 <Tab value="Image">
@@ -133,7 +135,11 @@ With `cabinetUrl`, the customer's browser calls the cabinet from the subscriptio
 </Callout>
 
 <Callout type="idea">
-A browser that saw the cabinet's look before shows it at once and refreshes it in the background; a first visit waits for the cabinet at most 2 seconds. While the cabinet is down, a returning customer sees the look from their last visit.
+A browser that saw the cabinet's look before shows it at once and refreshes it in the background; a first visit waits for the cabinet at most 2 seconds. While the cabinet is down, a returning customer sees the look and contacts from their last visit.
+</Callout>
+
+<Callout type="warn">
+With “Service availability” set to “Closed”, the page hides the bot, cabinet and renew buttons — even ones set in `remnashop.json` — and keeps support. With payments switched off, only renewing goes away.
 </Callout>
 
 </Section>
