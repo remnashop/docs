@@ -1,0 +1,168 @@
+---
+title: Страница подписки
+icon: Smartphone
+---
+
+<Section title="Страница подписки" description="Что это и что нужно" icon="Smartphone">
+
+[Remnashop subscription page](https://github.com/remnashop/subscription-page) — оформление страницы подписки Remnawave в стиле веб-кабинета. Её открывает клиент по ссылке подписки: статус, трафик, срок, приложения и шаги подключения.
+
+Бэкенд остаётся штатным — `remnawave/subscription-page`: он выбирает конфиг приложений по внешнему скваду клиента, отдаёт подписку VPN-приложениям и показывает эту страницу в браузере. Remnashop заменяет только фронтенд.
+
+<Callout type="warn">
+Нужна страница подписки Remnawave **8.0.1** и отдельный домен для неё: файлы страницы отдаются из `/assets` от корня домена, поэтому на пути внутри домена панели она не работает.
+</Callout>
+
+<Callout type="idea">
+Приложения и шаги подключения берутся из конфига страницы подписки в панели Remnawave. Remnashop записывает их туда из инструкции подключения — см. [веб-кабинет](/ru/docs/getting-started/web-cabinet#шаг-8-инструкция-подключения).
+</Callout>
+
+</Section>
+
+<Section title="Установка" description="Образ или только фронтенд" icon="Download">
+
+Оба способа запускают один и тот же штатный бэкенд с этой страницей, поэтому страница работает одинаково. Разница в том, кто следит за совместимостью версий.
+
+Откройте compose-файл, в котором запущен `remnawave-subscription-page`, например:
+
+```bash title="Редактирование docker-compose.yml"
+cd /opt/remnawave/subscription && nano docker-compose.yml
+```
+
+<Tabs items={['Образ', 'Только фронтенд']}>
+<Tab value="Образ">
+
+Штатный образ со встроенной страницей. Каждый релиз собран и проверен вместе с конкретной версией бэкенда. Замените образ сервиса:
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: ghcr.io/remnashop/subscription-page:latest
+```
+
+</Tab>
+<Tab value="Только фронтенд">
+
+Штатный образ остаётся, страница монтируется поверх его фронтенда. Скачайте архив из [релизов](https://github.com/remnashop/subscription-page/releases) и распакуйте рядом с compose-файлом:
+
+```bash title="Загрузка страницы"
+curl -L -o remnashop-subpage.zip https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip && rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
+```
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: remnawave/subscription-page:8.0.1
+    volumes:
+      - ./remnashop-subpage:/opt/app/frontend:ro
+```
+
+<Callout type="warn">
+Версию штатного образа держите сами: страница опирается на то, что отдаёт его бэкенд. Переходите на новую версию `remnawave/subscription-page`, только когда в релизе страницы сказано, что она с ней проверена.
+</Callout>
+
+</Tab>
+</Tabs>
+
+```bash title="Применение изменений"
+docker compose up -d
+```
+
+Чтобы вернуть штатную страницу, верните прежний образ или удалите строку `volumes` и снова выполните `docker compose up -d`.
+
+</Section>
+
+<Section title="Настройка" description="Ссылки и оформление в remnashop.json" icon="FileCog">
+
+Название, логотип и ссылка на поддержку по умолчанию берутся из настроек брендинга конфига страницы подписки в панели Remnawave. Остальное задаётся в файле `remnashop.json`. Все ключи необязательны:
+
+```json title="remnashop.json"
+{
+  "cabinetUrl": "https://cabinet.domain.com",
+  "renewUrl": "https://cabinet.domain.com/purchase",
+  "botUrl": "https://t.me/your_bot",
+  "supportUrl": "https://t.me/your_support",
+  "appearance": {
+    "brandName": "My VPN",
+    "logoUrl": "https://domain.com/logo.svg",
+    "faviconUrl": "https://domain.com/favicon.png",
+    "themeColor": "#12101a",
+    "primaryColor": "#22d3ee",
+    "shaderEnabled": true,
+    "shaderBase": "#12101a",
+    "shaderTones": ["#172028", null, null]
+  }
+}
+```
+
+| Ключ | Что делает |
+| ---- | ---------- |
+| `cabinetUrl` | Адрес веб-кабинета. Добавляет кнопку кабинета, и страница берёт через кабинет оформление магазина: название, логотип, акцентный цвет и шейдер из «Настройки» → «Оформление» → «Веб-кабинет». |
+| `renewUrl` | Кнопка продления у истёкшей или ограниченной подписки. Без неё — страница покупки кабинета (`cabinetUrl` + `/purchase`), без кабинета — бот. |
+| `botUrl` | Кнопка бота под подпиской. |
+| `supportUrl` | Кнопка поддержки в шапке. Без неё — ссылка на поддержку из конфига панели. |
+| `appearance` | Те же поля оформления вручную; каждое заданное здесь важнее оформления кабинета. Неверный цвет, ссылка или флаг игнорируются. |
+
+<Tabs items={['Образ', 'Только фронтенд']}>
+<Tab value="Образ">
+
+Создайте `remnashop.json` рядом с compose-файлом и подключите его:
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: ghcr.io/remnashop/subscription-page:latest
+    volumes:
+      - ./remnashop.json:/opt/app/frontend/assets/remnashop.json:ro
+```
+
+</Tab>
+<Tab value="Только фронтенд">
+
+Создайте файл в распакованной папке: `remnashop-subpage/assets/remnashop.json`. При обновлении сохраните его копию — папка заменяется целиком.
+
+</Tab>
+</Tabs>
+
+```bash title="Применение изменений"
+docker compose up -d
+```
+
+<Callout type="warn">
+С `cabinetUrl` браузер клиента обращается к кабинету с домена страницы подписки. Добавьте этот домен в `APP_ORIGINS` в `.env` Remnashop (со схемой, через запятую с уже указанными), например `APP_ORIGINS=https://sub.domain.com`, и перезапустите Remnashop. Иначе браузер отклонит запрос и страница останется с оформлением по умолчанию.
+</Callout>
+
+<Callout type="idea">
+Браузер, который уже видел оформление кабинета, показывает его сразу и обновляет в фоне; при первом визите страница ждёт кабинет не дольше 2 секунд. Пока кабинет недоступен, вернувшийся клиент видит оформление с прошлого визита.
+</Callout>
+
+</Section>
+
+<Section title="Обновление" description="Новая версия страницы" icon="RefreshCw">
+
+<Tabs items={['Образ', 'Только фронтенд']}>
+<Tab value="Образ">
+
+```bash title="Обновление и перезапуск"
+docker compose pull && docker compose up -d
+```
+
+</Tab>
+<Tab value="Только фронтенд">
+
+Скачайте архив новой версии из [релизов](https://github.com/remnashop/subscription-page/releases), замените папку и верните в неё `remnashop.json`, затем выполните `docker compose up -d`.
+
+</Tab>
+</Tabs>
+
+<Callout type="warn">
+Страница подписки читает конфиги панели только при запуске. После сохранения инструкции подключения в Remnashop перезапустите её контейнер: `docker compose restart remnawave-subscription-page`.
+</Callout>
+
+</Section>
+
+<Section title="Проверка" description="Страница открывается по ссылке подписки" icon="CircleCheck">
+
+Откройте в браузере ссылку подписки любого клиента — должна открыться страница в стиле веб-кабинета с его подпиской и инструкцией подключения.
+
+</Section>

@@ -27,6 +27,12 @@ cd /opt/remnashop/cabinet && docker compose pull && docker compose down && docke
 
 </Section>
 
+<Section title="Subscription page" description="The page behind the subscription link" icon="Smartphone">
+
+See [subscription page](/docs/getting-started/subscription-page#updating).
+
+</Section>
+
 <Section title="Moving from 0.x to 1.0" description="New architecture, old database carried over" icon="TriangleAlert">
 
 The architecture changed completely in 1.0, so the update command above doesn't apply. These steps work for any 0.x version from 0.1.0 on. The old database is migrated automatically on the first 1.0 start: Remnashop first writes a signed backup to `backups/`, then keeps the old tables in a separate `legacy` schema, so the migration can be rolled back until you delete them.

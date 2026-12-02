@@ -1,0 +1,168 @@
+---
+title: Subscription page
+icon: Smartphone
+---
+
+<Section title="Subscription page" description="What it is and what it needs" icon="Smartphone">
+
+[Remnashop subscription page](https://github.com/remnashop/subscription-page) restyles the Remnawave subscription page after the web cabinet. A customer opens it from their subscription link: status, traffic, expiry, apps and setup steps.
+
+The backend stays the stock `remnawave/subscription-page`: it picks the app config by the customer's external squad, serves the subscription to VPN apps and renders this page in the browser. Remnashop replaces only the frontend.
+
+<Callout type="warn">
+It needs the Remnawave subscription page **8.0.1** and a domain of its own: the page's files are served from `/assets` at the domain's root, so it does not work under a path on the panel's domain.
+</Callout>
+
+<Callout type="idea">
+Apps and setup steps come from the subscription page config in the Remnawave panel. Remnashop writes them there from its connect guide — see [web cabinet](/docs/getting-started/web-cabinet#step-8-connect-guide).
+</Callout>
+
+</Section>
+
+<Section title="Installation" description="An image or the frontend only" icon="Download">
+
+Both ways run the same stock backend with this page in front, so the page works the same; they differ in who keeps the versions in step.
+
+Open the compose file that runs `remnawave-subscription-page`, for example:
+
+```bash title="Edit docker-compose.yml"
+cd /opt/remnawave/subscription && nano docker-compose.yml
+```
+
+<Tabs items={['Image', 'Frontend only']}>
+<Tab value="Image">
+
+The stock image with this page built in. Each release is built and tested with one backend version. Replace the service's image:
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: ghcr.io/remnashop/subscription-page:latest
+```
+
+</Tab>
+<Tab value="Frontend only">
+
+The stock image stays, and this page is mounted over its frontend. Download the archive from [Releases](https://github.com/remnashop/subscription-page/releases) and unzip it next to the compose file:
+
+```bash title="Download the page"
+curl -L -o remnashop-subpage.zip https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip && rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
+```
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: remnawave/subscription-page:8.0.1
+    volumes:
+      - ./remnashop-subpage:/opt/app/frontend:ro
+```
+
+<Callout type="warn">
+The stock image's version is yours to keep: the page relies on what its backend hands over. Move to a newer `remnawave/subscription-page` only once a release of this page says it was tested with it.
+</Callout>
+
+</Tab>
+</Tabs>
+
+```bash title="Apply the changes"
+docker compose up -d
+```
+
+To go back to the stock page, restore the previous image or remove the `volumes` line and run `docker compose up -d` again.
+
+</Section>
+
+<Section title="Configuration" description="Links and look in remnashop.json" icon="FileCog">
+
+The title, logo and support link come by default from the branding settings of the subscription page config in the Remnawave panel. Everything else goes in a `remnashop.json` file. Every key is optional:
+
+```json title="remnashop.json"
+{
+  "cabinetUrl": "https://cabinet.domain.com",
+  "renewUrl": "https://cabinet.domain.com/purchase",
+  "botUrl": "https://t.me/your_bot",
+  "supportUrl": "https://t.me/your_support",
+  "appearance": {
+    "brandName": "My VPN",
+    "logoUrl": "https://domain.com/logo.svg",
+    "faviconUrl": "https://domain.com/favicon.png",
+    "themeColor": "#12101a",
+    "primaryColor": "#22d3ee",
+    "shaderEnabled": true,
+    "shaderBase": "#12101a",
+    "shaderTones": ["#172028", null, null]
+  }
+}
+```
+
+| Key | What it does |
+| --- | ------------ |
+| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes the shop's look through the cabinet: name, logo, accent colour and shader from “Settings” → “Appearance” → “Web cabinet”. |
+| `renewUrl` | The renew button on an expired or limited subscription. Without it, the cabinet's purchase page (`cabinetUrl` + `/purchase`); without a cabinet, the bot. |
+| `botUrl` | The bot button under the subscription. |
+| `supportUrl` | The support button in the header. Without it, the panel config's support link. |
+| `appearance` | The same look fields set by hand; each one set here wins over the cabinet's. An invalid colour, link or flag is ignored. |
+
+<Tabs items={['Image', 'Frontend only']}>
+<Tab value="Image">
+
+Create `remnashop.json` next to the compose file and mount it:
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: ghcr.io/remnashop/subscription-page:latest
+    volumes:
+      - ./remnashop.json:/opt/app/frontend/assets/remnashop.json:ro
+```
+
+</Tab>
+<Tab value="Frontend only">
+
+Create the file in the unzipped folder: `remnashop-subpage/assets/remnashop.json`. Keep a copy before updating — the folder is replaced as a whole.
+
+</Tab>
+</Tabs>
+
+```bash title="Apply the changes"
+docker compose up -d
+```
+
+<Callout type="warn">
+With `cabinetUrl`, the customer's browser calls the cabinet from the subscription page's domain. Add that domain to `APP_ORIGINS` in the Remnashop `.env` (with the scheme, comma-separated from any already there), for example `APP_ORIGINS=https://sub.domain.com`, and restart Remnashop. Otherwise the browser refuses the request and the page keeps its default look.
+</Callout>
+
+<Callout type="idea">
+A browser that saw the cabinet's look before shows it at once and refreshes it in the background; a first visit waits for the cabinet at most 2 seconds. While the cabinet is down, a returning customer sees the look from their last visit.
+</Callout>
+
+</Section>
+
+<Section title="Updating" description="A new version of the page" icon="RefreshCw">
+
+<Tabs items={['Image', 'Frontend only']}>
+<Tab value="Image">
+
+```bash title="Update and restart"
+docker compose pull && docker compose up -d
+```
+
+</Tab>
+<Tab value="Frontend only">
+
+Download the new version's archive from [Releases](https://github.com/remnashop/subscription-page/releases), replace the folder, put `remnashop.json` back into it, then run `docker compose up -d`.
+
+</Tab>
+</Tabs>
+
+<Callout type="warn">
+The subscription page reads the panel's configs only on start. After saving the connect guide in Remnashop, restart its container: `docker compose restart remnawave-subscription-page`.
+</Callout>
+
+</Section>
+
+<Section title="Check" description="The page opens from a subscription link" icon="CircleCheck">
+
+Open any customer's subscription link in a browser — a page in the web cabinet's style should open with their subscription and connect guide.
+
+</Section>
