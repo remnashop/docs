@@ -46,7 +46,9 @@ services:
 The stock image stays, and this page is mounted over its frontend. Download the archive from [Releases](https://github.com/remnashop/subscription-page/releases) and unzip it next to the compose file:
 
 ```bash title="Download the page"
-curl -L -o remnashop-subpage.zip https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip && rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
+curl -L -o remnashop-subpage.zip \
+  https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip
+rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
 ```
 
 ```yaml title="docker-compose.yml"
@@ -148,6 +150,8 @@ With “Service availability” set to “Closed”, the page hides the bot, cab
 
 <Tabs items={['Image', 'Frontend only']}>
 <Tab value="Image">
+
+Pull the new image and restart the container:
 
 ```bash title="Update and restart"
 docker compose pull && docker compose up -d

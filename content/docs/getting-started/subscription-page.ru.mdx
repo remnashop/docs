@@ -46,7 +46,9 @@ services:
 Штатный образ остаётся, страница монтируется поверх его фронтенда. Скачайте архив из [релизов](https://github.com/remnashop/subscription-page/releases) и распакуйте рядом с compose-файлом:
 
 ```bash title="Загрузка страницы"
-curl -L -o remnashop-subpage.zip https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip && rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
+curl -L -o remnashop-subpage.zip \
+  https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip
+rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
 ```
 
 ```yaml title="docker-compose.yml"
@@ -148,6 +150,8 @@ docker compose up -d
 
 <Tabs items={['Образ', 'Только фронтенд']}>
 <Tab value="Образ">
+
+Скачайте новый образ и перезапустите контейнер:
 
 ```bash title="Обновление и перезапуск"
 docker compose pull && docker compose up -d
