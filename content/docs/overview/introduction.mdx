@@ -39,12 +39,15 @@ You need a running Remnawave panel and a server with Docker — see the
 
 <Accordion title="Plans" icon="Package">
 - Traffic limits, device limits, both or unlimited.
-- Any durations; reorder plans by dragging.
+- Any durations, unlimited included; reorder plans by dragging.
+- Price per month and the saving under each duration.
 - Availability: everyone, new, existing, invited, a list of Telegram IDs and emails, or by direct link only.
 - Internal and external squads per plan.
 - A plan discount with start and end dates.
 - “Popular” and “Best value” badges, an icon from premium emoji.
-- Trial plans — paid or free.
+- Trial plans — paid, free or unlimited; free regular plans.
+- Renewal can be switched off apart from the plan being on sale.
+- Translated plan names, premium emoji in descriptions.
 - Add-ons on top of a subscription: extra traffic and devices.
 - The use of bonus days and promo codes can be allowed or blocked per plan.
 </Accordion>
@@ -61,6 +64,10 @@ You need a running Remnawave panel and a server with Docker — see the
 - Purchase, renewal and plan change; a limit on active subscriptions per user, or no limit.
 - Two-way sync with Remnawave: pull data from the panel or push it there, for one subscription or all at once, with a diff preview.
 - Grant, change plan, enable and disable, reset traffic, reissue the link, squads and delete.
+- A grace period after a paid subscription expires, and switching off subscriptions left expired past a set number of days.
+- Plan change credit at the price paid for each term; it can be turned off.
+- Live connections are dropped when access is cut off.
+- Import from the panel that creates missing customers.
 - Users can reset their devices (one at a time or all at once) and their subscription link themselves, with a configurable interval between resets.
 </Accordion>
 
@@ -90,11 +97,13 @@ You need a running Remnawave panel and a server with Docker — see the
 </Accordion>
 
 <Accordion title="Payment systems" icon="CreditCard">
-- Gateways: Telegram Stars, YooKassa, YooMoney, Cryptomus, Heleket, CryptoPay (CryptoBot), FreeKassa, MulenPay, PayMaster, Platega, RoboKassa, UrlPay, WATA, Valutix, RollyPay, AntiloPay, PayPalych, RioPay, AuraPay, SeverPay, Lava, CloudPayments, PayPear.
-- Enabling, display order and test payments.
+- Gateways: Telegram Stars, YooKassa, YooMoney, Cryptomus, Heleket, CryptoPay (CryptoBot), FreeKassa, MulenPay, PayMaster, Platega, RoboKassa, UrlPay, WATA, Valutix, RollyPay, AntiloPay, PayPalych, RioPay, AuraPay, SeverPay, Lava, CloudPayments, PayPear, cisPay, 2328.io, ReCrypto.
+- Enabling, display order and test payments; channels per gateway — the bot, the web cabinet or both.
+- YooKassa auto-renewal: a saved card with the customer's separate consent, switched off at any time.
+- A separate YooKassa shop for the bot and the web cabinet.
 - Manually fulfilling a subscription for an unpaid transaction.
 - Waitlist: with payments turned off, customers are notified once they are back on.
-- Telegram Stars refunds from the dashboard, with or without rolling back the subscription.
+- Telegram Stars and YooKassa refunds from the dashboard.
 </Accordion>
 
 <Accordion title="Transactions" icon="Receipt">
@@ -112,6 +121,7 @@ You need a running Remnawave panel and a server with Docker — see the
 - Marketing emails carry a one-click unsubscribe link.
 - Preview, test send and scheduled send.
 - Cancel, retry failed sends and recall sent messages.
+- Copying a broadcast, a “Close” button and a button to share the referral link.
 </Accordion>
 
 <Accordion title="Bot builder" icon="LayoutList">
@@ -121,6 +131,8 @@ You need a running Remnawave panel and a server with Docker — see the
 - Telegram premium emoji packs.
 - Bot commands and their order.
 - Requirements before use: accept the rules, join a channel.
+- Buttons shown to staff only or to the owner only.
+- Opening bot sections by link.
 - Window import and export.
 </Accordion>
 
@@ -133,11 +145,13 @@ You need a running Remnawave panel and a server with Docker — see the
 <Accordion title="Web cabinet" icon="Globe">
 - Opens in a browser or as a Telegram Mini App.
 - Sign-in captcha: Cloudflare Turnstile or hCaptcha.
-- A connection guide edited in the dashboard.
+- Connection guides edited in the dashboard and given out by external squad; the Remnawave subscription page shows the same guides.
+- A required email, if the shop wants one.
+- Installable as an app (PWA) with your branding.
 - Sign-in through Telegram (in the Mini App or by confirming in the bot), Yandex, Google or an email code.
 - Customers are notified of sign-ins from a new device.
 - Several sign-in methods on one account: Telegram, email, Google and Yandex; a method already used by another account merges the two after confirmation.
-- Purchase and renewal, promo codes, devices, the referral program and the profile.
+- Purchase and renewal, promo codes, devices with their own names, the referral program and the profile.
 </Accordion>
 
 <Accordion title="Customer notifications" icon="BellRing">
@@ -150,7 +164,7 @@ You need a running Remnawave panel and a server with Docker — see the
 </Accordion>
 
 <Accordion title="Legal documents" icon="Scale">
-- Public offer, terms of use and privacy policy.
+- Public offer, terms of use, privacy policy and auto-renewal terms.
 - A text per language with revision history and an optional variant for the bot or the web cabinet.
 - Visibility in the bot and the web cabinet is set separately.
 - Acceptance log: at checkout and at the first web cabinet sign-in, with re-acceptance after a change.
@@ -168,7 +182,8 @@ You need a running Remnawave panel and a server with Docker — see the
 
 <Accordion title="Users" icon="UserPen">
 - User card: subscriptions, transactions, referrals and promo codes.
-- Block, delete, discounts, Telegram ID binding and ending sessions.
+- Block, delete, discounts, a hidden markup, Telegram ID binding and ending sessions.
+- Resetting a customer's bot menu.
 - Account merging.
 - Search by name, username, email, Telegram ID and ID.
 </Accordion>
@@ -185,6 +200,8 @@ You need a running Remnawave panel and a server with Docker — see the
 - Stats: sign-ups, purchases, conversion, revenue, spend, CPA and ROI.
 - Sign-ups by day, split into the bot and the web cabinet.
 - The list of attributed users, marked by whether they bought.
+- A partner's share of payments from attributed customers, and a payout report.
+- A promo code applied through the link.
 - Pausing a link while keeping its stats.
 - The user card shows which link the user came from.
 </Accordion>
@@ -193,6 +210,7 @@ You need a running Remnawave panel and a server with Docker — see the
 - “Needs attention” on the home page: offline nodes, payment errors, failed backups, paid but unfulfilled subscriptions, stuck payments.
 - Channels: the dashboard, web push and Telegram.
 - Each administrator chooses which notifications to get and where.
+- A daily shop report and alerts when SMTP, the event queue or a gateway fails.
 - Event log.
 </Accordion>
 
@@ -201,14 +219,15 @@ You need a running Remnawave panel and a server with Docker — see the
 - A schedule with copy rotation, and manual runs.
 - Downloading and deleting finished copies in the dashboard.
 - Restoring a backup through the CLI.
-- Emergency access through the CLI: resetting owner access and re-enabling password sign-in.
+- Emergency access through the CLI: resetting owner access, re-enabling password sign-in and resetting encrypted secrets.
 - Health of the app processes and the server.
 - Telegram bot status and logs, a restart from the dashboard, a proxy for reaching Telegram.
 - Prometheus metrics on the api and worker processes.
 </Accordion>
 
 <Accordion title="Appearance" icon="Palette">
-- Brand name, accent colour, logo and favicon.
+- Brand name, accent colour, logo, favicon and app icon.
+- The shop's time zone, used to count days.
 - A background shader with its own palette, which can be turned off.
 </Accordion>
 

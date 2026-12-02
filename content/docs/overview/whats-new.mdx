@@ -15,7 +15,7 @@ Remnashop 1.0 comes with a completely new architecture. Shop management has move
 
 **Architecture:**
 
-* **Separate processes** — `api` (REST API and dashboard), `telegram` (the bot, optional) and `worker` (background tasks)
+* **Separate processes** — `api` (REST API and dashboard), `telegram` (the bot, optional), `worker` (background tasks) and `scheduler` (scheduled tasks)
 * **Secrets in the database** — the bot token, payment gateway keys and OAuth credentials are set in the dashboard and stored encrypted; the bot restarts from there too
 * **Event log** — built on a transactional outbox, so events are kept even through crashes
 * **Prometheus metrics** for `api` and `worker`
@@ -28,12 +28,16 @@ Remnashop 1.0 comes with a completely new architecture. Shop management has move
 * **Analytics** — MRR, LTV, retention, cohorts, funnel and sources
 * **Loyalty program** — an automatic tiered discount
 * **Plan promotions** — a discount on a plan for a set period
+* **Unlimited and free plans**, an unlimited trial
+* **Grace period** after a paid subscription expires
 * **A third level** in the referral program
 * **Broadcasts** — to a Telegram channel and by email, scheduled sending
 * **Bot builder** — a window and button editor, premium emoji packs
 * **Translation editor** in the dashboard
 * **Account merge** — combining two customer accounts into one
-* **Legal documents** — public offer, user agreement and privacy policy with an acceptance log
+* **Legal documents** — public offer, user agreement, privacy policy and auto-renewal terms with an acceptance log
+* **Ad links** — a partner's share of payments from attributed customers and a payout report
+* **Daily shop report** for admins
 
 **Web cabinet:**
 
@@ -43,14 +47,16 @@ Remnashop 1.0 comes with a completely new architecture. Shop management has move
 
 **Payments:**
 
-* **9 new payment gateways** — RollyPay, Antilopay, Paypalych, RioPay, AuraPay, SeverPay, Lava, CloudPayments and PayPear (23 in total)
-* **Telegram Stars refunds** from the dashboard
+* **12 new payment gateways** — RollyPay, Antilopay, Paypalych, RioPay, AuraPay, SeverPay, Lava, CloudPayments, PayPear, cisPay, 2328.io and ReCrypto (26 in total)
+* **YooKassa auto-renewal** — a saved card with the customer's separate consent
+* **Telegram Stars and YooKassa refunds** from the dashboard
+* **Gateway channels** — each gateway is enabled for the bot, the web cabinet or both
 * **Payment reconciliation** — checking paid transactions and issuing a subscription manually for an unpaid one
 
 **Notifications:**
 
 * **For admins** — in the dashboard and by web push; each admin chooses their own channels
-* **For customers** — by email, plus a notice of sign-in from a new device
+* **For customers** — in Telegram, by email and by web push in the cabinet; money and security messages go to both; a notice of sign-in from a new device
 
 **Security:**
 
