@@ -5,6 +5,25 @@ icon: Sparkles
 
 <Release current>
 
+## 1.0.1 (December 3, 2026)
+
+Remnashop and the web cabinet 1.0.1. No database migrations.
+
+**New:**
+
+* The **“traffic used up” notification** names when traffic resets; a trial customer is told when their traffic comes back
+
+**Fixes:**
+
+* **Web cabinet:** at the subscription limit, leaving the purchase page no longer sends the customer back to the plan change
+* **Bot:** a premium emoji in a payment method name shows as an emoji in the order confirmation, not as `[x](emoji:id)` markup
+* **Web cabinet:** a premium emoji set in a payment method name for the bot no longer shows next to the method's logo
+* **S3 backups:** the connection test passes on Cloudflare R2 and other stores without versioning
+
+</Release>
+
+<Release tag="v1.0.0">
+
 ## 1.0.0 (December 3, 2026)
 
 Remnashop 1.0 comes with a completely new architecture. Shop management has moved from the Telegram bot to the dashboard, and the bot is now one sales channel alongside the web cabinet. The full feature overview is in the [introduction](/docs/overview/introduction).
