@@ -90,6 +90,7 @@ navTitle: .env variables
 | Variable              | Required | Default                 | Description                                                                                                                               |
 | --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `BOT_API_URL`         | <No />   | `https://api.telegram.org` | Bot API address: a self-hosted `telegram-bot-api` server instead of Telegram's.                                                        |
+| `BOT_WEBHOOK_DOMAIN`  | <No />   | `APP_DOMAIN`            | Relay domain the bot sets its webhook to on start when Telegram's servers can't reach `APP_DOMAIN` directly. The relay forwards requests to this server's `/api/v1/telegram` unchanged, headers included. Without HTTP/HTTPS. Example: `relay.example.com`. |
 
 </Section>
 
