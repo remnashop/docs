@@ -1,54 +1,25 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { appName, ogAccent } from './shared';
 
-// The share card is drawn by Satori inside ImageResponse: flexbox, transforms and gradients
-// only, no canvas and no animation. It restates the landing — the capsule particles frozen
-// mid-drift behind the logo — instead of using the default fumadocs template.
+// The share card is drawn by Satori inside ImageResponse: flexbox and gradients only, no
+// canvas, so the shader background is approximated with the same navy blobs over #111111.
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const CAPSULES = 44;
 
-/** Deterministic PRNG: the same page must produce the same image on every build. */
-function random(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+// Satori's bundled font has no bold and no Inter; the site sets everything in Inter.
+export async function ogFonts() {
+  const dir = join(process.cwd(), 'lib/fonts');
+  const [regular, bold] = await Promise.all([
+    readFile(join(dir, 'Inter-Regular.ttf')),
+    readFile(join(dir, 'Inter-Bold.ttf')),
+  ]);
 
-function seedFrom(text: string) {
-  let hash = 0;
-  for (let i = 0; i < text.length; i++) hash = (Math.imul(hash, 31) + text.charCodeAt(i)) | 0;
-  return hash;
-}
-
-// Same shape as the landing particles: a narrow rounded bar, tilted, scattered and faded.
-function capsules(seed: number) {
-  const next = random(seed);
-
-  return Array.from({ length: CAPSULES }, (_, i) => {
-    const scale = 0.4 + next() * 0.9;
-    const width = Math.round(13 * scale);
-
-    return (
-      <div
-        key={i}
-        style={{
-          position: 'absolute',
-          left: Math.round(next() * (WIDTH + 120)) - 60,
-          top: Math.round(next() * (HEIGHT + 120)) - 60,
-          width,
-          height: Math.round(width * 3),
-          borderRadius: width,
-          backgroundColor: ogAccent,
-          opacity: 0.06 + next() * 0.3,
-          transform: `rotate(${Math.round(next() * 180 - 90)}deg)`,
-        }}
-      />
-    );
-  });
+  return [
+    { name: 'Inter', data: regular, weight: 400 as const, style: 'normal' as const },
+    { name: 'Inter', data: bold, weight: 700 as const, style: 'normal' as const },
+  ];
 }
 
 function Logo({ size }: { size: number }) {
@@ -101,51 +72,61 @@ export function OgCard({
         width: '100%',
         height: '100%',
         padding: '72px',
+        fontFamily: 'Inter',
         color: '#e8ecfb',
-        backgroundColor: '#01030f',
-        // Mirrors the page gradient: lighter navy at the top, near black at the bottom.
-        backgroundImage: 'linear-gradient(170deg, #101838 0%, #01030f 65%)',
-        position: 'relative',
+        backgroundColor: '#111111',
+        backgroundImage: [
+          'radial-gradient(circle at 12% 0%, rgba(32, 48, 84, 0.9) 0%, rgba(17, 17, 17, 0) 55%)',
+          'radial-gradient(circle at 100% 85%, rgba(22, 44, 58, 0.85) 0%, rgba(17, 17, 17, 0) 50%)',
+          'radial-gradient(circle at 70% 30%, rgba(26, 24, 46, 0.7) 0%, rgba(17, 17, 17, 0) 45%)',
+        ].join(', '),
       }}
     >
-      {capsules(seedFrom(title))}
-
-      {/* Keeps the copy legible: capsules stay visible on the right, fade out under the text. */}
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          backgroundImage:
-            'linear-gradient(100deg, rgba(1,3,15,0.94) 0%, rgba(1,3,15,0.78) 42%, rgba(1,3,15,0) 78%)',
-        }}
-      />
-
       <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
         <Logo size={64} />
-        <span style={{ fontSize: '38px', fontWeight: 600, letterSpacing: '-0.01em' }}>
-          {appName}
-        </span>
+        <span style={{ fontSize: '38px', fontWeight: 700, letterSpacing: '-0.02em' }}>{appName}</span>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
         <span
           style={{
-            fontSize: title.length > 34 ? '68px' : '82px',
+            fontSize: title.length > 34 ? '68px' : '84px',
             fontWeight: 700,
-            lineHeight: 1.1,
-            letterSpacing: '-0.02em',
+            lineHeight: 1.08,
+            letterSpacing: '-0.035em',
           }}
         >
           {title}
         </span>
         {description ? (
-          <span style={{ fontSize: '38px', lineHeight: 1.3, color: '#8b93b8' }}>{description}</span>
+          <span style={{ fontSize: '34px', lineHeight: 1.35, color: '#8b93b8' }}>{description}</span>
         ) : null}
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-        <div style={{ width: '52px', height: '5px', borderRadius: '5px', backgroundColor: ogAccent }} />
-        <span style={{ fontSize: '30px', color: ogAccent }}>{footer}</span>
+      {/* The hero's eyebrow pill: glass fill, hairline border, glowing accent dot. */}
+      <div style={{ display: 'flex' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '14px',
+            padding: '12px 26px',
+            borderRadius: '999px',
+            border: '1.5px solid rgba(232, 236, 251, 0.12)',
+            backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03))',
+          }}
+        >
+          <div
+            style={{
+              width: '12px',
+              height: '12px',
+              borderRadius: '12px',
+              backgroundColor: ogAccent,
+              boxShadow: `0 0 14px ${ogAccent}`,
+            }}
+          />
+          <span style={{ fontSize: '28px', color: '#c4cae4' }}>{footer}</span>
+        </div>
       </div>
     </div>
   );
