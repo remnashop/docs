@@ -1,7 +1,7 @@
 import { getPageImageUrl, source } from '@/lib/source';
 import { notFound } from 'next/navigation';
 import { ImageResponse } from 'next/og';
-import { OgCard, ogSize } from '@/lib/og-card';
+import { OgCard, ogFonts, ogSize } from '@/lib/og-card';
 import { siteUrl } from '@/lib/shared';
 
 export const revalidate = false;
@@ -17,7 +17,7 @@ export async function GET(_req: Request, { params }: RouteContext<'/[lang]/og/do
       description={page.data.description}
       footer={new URL(siteUrl).host}
     />,
-    ogSize,
+    { ...ogSize, fonts: await ogFonts() },
   );
 }
 
