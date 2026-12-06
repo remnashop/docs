@@ -5,6 +5,68 @@ icon: Sparkles
 
 <Release current>
 
+## 1.1.0 (December 6, 2026)
+
+Release of Remnashop 1.1.0 and web cabinet 1.1.0. The subscription page is unchanged; the compatible version is `1.0.x`.
+
+**Upgrade order:**
+
+1. Update Remnashop. Database migrations run automatically when `api` starts; no manual steps are required.
+2. Update the web cabinet to 1.1.0.
+
+Remnashop 1.1 works with web cabinet 1.0, but the new payment features and site review sign-in are available only in web cabinet 1.1.
+
+<Callout type="warn">
+Do not enable payment method markups until the web cabinet is updated to 1.1. Web cabinet 1.0 shows the customer the price without the markup, while the payment is issued for the amount including it.
+</Callout>
+
+**New features:**
+
+* **Recommended payment method** (Settings → Payment gateways). A shop can mark one payment method as recommended. The bot and the web cabinet highlight it on the payment screen and list it first.
+* **Payment gateway order** (Settings → Payment gateways). The order in which customers see gateways is set by dragging.
+* **Payment method markup** (Settings → Payment gateways). A percentage markup can be set for a gateway or an individual YooKassa payment method; the feature has its own switch and is off by default. Customers see the final price for each payment method. The markup is stated in the auto-renewal consent and is not part of the amount credited on a plan change.
+* **Site review access** (Settings → Web cabinet → Site review access). An account with a login and password for a payment provider or bank to review the site, valid for 30 days. It signs in on a separate web cabinet page, linked when `CABINET_DOMAIN` is set. The account is admitted to the web cabinet in the “Closed” access mode; it cannot have Telegram or OAuth linked or be merged with another account. Payments from it are processed as usual.
+* **Trials in ad link stats** (Advertising links → a link). The “Trials” tile shows how many attributed users got a trial, free or paid, and their share of all attributed users.
+* **Attaching invited users** (user card → Actions). An admin can attach a user to a referrer and detach them; when attaching, a reward for past payments can be issued.
+* **Referral links to the bot and the web cabinet.** The bot and the web cabinet show the customer both links. The web cabinet link appears when `CABINET_DOMAIN` is set.
+* **Loyalty discount start date** (Settings → Rewards). The discount is calculated from purchases made on or after the set date. Shops that already use the program have no date set, so all purchases count as before.
+* **Bot section buttons in broadcasts.** A broadcast button can open a bot section: purchase, subscriptions, devices, renewal, referrals, promocode entry, documents.
+* **Subscription choice in the bot.** The “Connect” button in the main menu works with several subscriptions: the bot asks which one to use.
+* **Web cabinet version in the dashboard.** The “Build info” dialog shows the installed web cabinet version, and the sidebar indicates when an update for it is available. The web cabinet reports its version starting with 1.1.
+
+**API changes:**
+
+These concern third-party integrations that use API tokens.
+
+Removed and replaced routes and permissions — integrations that use them must be updated:
+
+* A plan's durations, squads and access are sent in `POST /plans` and `PATCH /plans/{id}`. The `PUT /plans/{id}/durations`, `PUT /plans/{id}/squads` and `PUT /plans/{id}/access` routes are removed. A subscription's squads are sent in `PATCH /subscriptions/{id}`; the `PUT /subscriptions/{id}/squads` route is removed.
+* In the `GET /advertising/links/{ad_link_id}/stats` response, `trial_count` counts every trial, not only paid ones; a `trial_conversion_rate` field is added.
+* The `PUT` and `DELETE /settings/appearance/{target}/logo`, `/favicon` and `/app-icon` routes are replaced by `PUT` and `DELETE /settings/appearance/{target}/images/{kind}`.
+* Auxiliary permissions (summaries, resets, code generation, previews) are merged into the permissions of their main operations. The logo, favicon and app icon permissions are replaced by `APPEARANCE_IMAGE_UPLOAD` and `APPEARANCE_IMAGE_DELETE`. Granted permissions and API token scopes are carried over by a migration. If an integration sends permission names explicitly, replace the old names with the new ones.
+
+New routes:
+
+* `PUT` and `DELETE /gateways/recommended` — set and clear the recommended payment method.
+* `GET /gateways/markups` and `PUT /gateways/markups/{gateway_type}` — read markups and set a gateway's whole markup list. Changing markups is not available to API tokens.
+* `GET` and `DELETE /settings/cabinet-auth/review-access`, `POST /settings/cabinet-auth/review-access/actions/issue` — view, disable and issue site review access. API tokens can only disable it.
+* `GET /users/{user_id}/referrals/invited/attach-preview` and `POST /users/{user_id}/referrals/invited/actions/attach` — preview and attach an invited user; `GET .../invited/{referred_id}/detach-preview` and `POST .../invited/{referred_id}/actions/detach` — preview and detach. API tokens can only use the previews.
+* `POST /auth/review` — web cabinet sign-in for the site review account; `GET /appearance/{target}/touch-icon` — the app icon for `apple-touch-icon`. Both routes work without a session.
+
+**Fixes:**
+
+* **Web cabinet:** buying a plan during a trial is processed as a purchase, not as a plan change.
+* **Web cabinet:** staff accounts are no longer asked for a required email address.
+* **Web cabinet:** on a phone, while the purchase slide is open, the previous subscription's blocks (notice, tiles, auto-renewal, devices) are dimmed and do not respond to taps.
+* **Web cabinet:** plan icons with premium emoji are displayed instead of returning a 404 error.
+* **Web cabinet and dashboard:** the app icon is served as `apple-touch-icon` and shows when added to the iOS home screen.
+* **Dashboard:** a dismissed “Expiring subscriptions” item in “Needs attention” does not reappear until its contents change.
+* **Dashboard:** deleting a subscription device requires confirmation.
+
+</Release>
+
+<Release tag="v1.0.1">
+
 ## 1.0.1 (December 3, 2026)
 
 Remnashop and the web cabinet 1.0.1. No database migrations.

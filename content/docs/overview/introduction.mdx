@@ -83,7 +83,7 @@ You need a running Remnawave panel and a server with Docker — see the
 <Accordion title="Discounts and loyalty" icon="BadgePercent">
 - Personal discount, one-time purchase discount and loyalty discount — the largest one applies.
 - A plan discount stacks with the personal one: the personal discount is taken from the already reduced price.
-- Loyalty program: tiers by total paid, an accounting window in months, excluding individual customers.
+- Loyalty program: tiers by total paid, an accounting window in months, a start date, excluding individual customers.
 </Accordion>
 
 <Accordion title="Referral program" icon="Share2">
@@ -92,13 +92,16 @@ You need a running Remnawave panel and a server with Docker — see the
 - Accrual on the first payment or on every payment.
 - A reward for the invitee on sign-up through the link.
 - Points withdrawal through support, adjusting points and bonus days.
+- Admins attach and detach invited users, with rewards for past payments.
 - One referral code with links to the bot and to the web cabinet; the code can be reset.
 - Revenue from invitees for each referrer.
 </Accordion>
 
 <Accordion title="Payment systems" icon="CreditCard">
 - Gateways: Telegram Stars, YooKassa, YooMoney, Cryptomus, Heleket, CryptoPay (CryptoBot), FreeKassa, MulenPay, PayMaster, Platega, RoboKassa, UrlPay, WATA, Valutix, RollyPay, AntiloPay, PayPalych, RioPay, AuraPay, SeverPay, Lava, CloudPayments, PayPear, cisPay, 2328.io, ReCrypto.
-- Enabling, display order and test payments; channels per gateway — the bot, the web cabinet or both.
+- Enabling, display order (by dragging) and test payments; channels per gateway — the bot, the web cabinet or both.
+- Recommended payment method: highlighted and listed first in the bot and the web cabinet.
+- A percentage markup on a gateway or an individual YooKassa payment method; customers see each method's final price.
 - YooKassa auto-renewal: a saved card with the customer's separate consent, switched off at any time.
 - A separate YooKassa shop for the bot and the web cabinet.
 - Manually fulfilling a subscription for an unpaid transaction.
@@ -114,7 +117,7 @@ You need a running Remnawave panel and a server with Docker — see the
 
 <Accordion title="Broadcasts" icon="Megaphone">
 - Audience by filters — subscription, plans, expiry, payments, language, source, sign-up date — or selected customers.
-- Photos, videos, GIFs and documents; buttons with a link, a promo code or a jump to the menu.
+- Photos, videos, GIFs and documents; buttons with a link, a promo code, a jump to the menu or to a bot section.
 - Posting to a Telegram channel.
 - Delivery to Telegram, email or both; emails get their own HTML with images.
 - Emails go out through your SMTP server, with an optional separate profile and sending rate for broadcasts.
@@ -152,6 +155,7 @@ You need a running Remnawave panel and a server with Docker — see the
 - Sign-in through Telegram (in the Mini App or by confirming in the bot), Yandex, Google or an email code.
 - Customers are notified of sign-ins from a new device.
 - Several sign-in methods on one account: Telegram, email, Google and Yandex; a method already used by another account merges the two after confirmation.
+- Site review access for a payment provider or bank: a separate account with a login and password, valid for 30 days.
 - Purchase and renewal, promo codes, devices with their own names, the referral program and the profile.
 </Accordion>
 
@@ -198,7 +202,7 @@ You need a running Remnawave panel and a server with Docker — see the
 <Accordion title="Ad links" icon="Link2">
 - One link works for both the bot and the web cabinet; links and QR codes for each channel.
 - A custom or generated code, placement cost in rubles, dollars or Stars, a note.
-- Stats: sign-ups, purchases, conversion, revenue, spend, CPA and ROI.
+- Stats: sign-ups, trials, purchases, conversion, revenue, spend, CPA and ROI.
 - Sign-ups by day, split into the bot and the web cabinet.
 - The list of attributed users, marked by whether they bought.
 - A partner's share of payments from attributed customers, and a payout report.
@@ -224,6 +228,7 @@ You need a running Remnawave panel and a server with Docker — see the
 - Health of the app processes and the server.
 - Telegram bot status and logs, a restart from the dashboard, a proxy for reaching Telegram.
 - Prometheus metrics on the api and worker processes.
+- Remnashop and web cabinet versions with update checks.
 </Accordion>
 
 <Accordion title="Appearance" icon="Palette">
