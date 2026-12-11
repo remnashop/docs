@@ -20,7 +20,7 @@ Remnashop 1.2 works with web cabinet 1.1, but the separate payment method step, 
 **New features:**
 
 * **Minimum payment amount** (Settings → Payment gateways). Each gateway has a minimum payment amount. When the amount due after discounts and markup is below it, the amount is raised to the minimum; the raise is stored in the order and is not part of the plan price, the plan change credit or refunds. When the field is empty, the default for the gateway's currency applies: 1 ₽, 1 ⭐ or 0.1 $. The minimum is recorded in the auto-renewal consent. The bot and the web cabinet mark such a payment method as the minimum payment.
-* **Discounted purchase limit** (Plans → Discount). The plan discount dialog sets how many discounted purchases one customer can make. Paid purchases of this plan since the discount start count, including renewals and plan changes; refunds do not. Once the limit is used, the customer buys the plan without the plan discount; their personal discount and promocodes still apply. There is no limit by default.
+* **Discounted purchase limit** (Plans → Discount). The plan discount dialog sets how many discounted purchases one customer can make. Paid purchases of this plan since the discount start count, including renewals and plan changes; refunds do not. An unpaid discounted order holds a purchase until its payment window expires (30 minutes). Once the limit is used, the customer buys the plan without the plan discount; their personal discount and promocodes still apply. There is no limit by default.
 * **Promocode for customers with one purchase** (Promocodes → Who can use it → “Bought exactly once”). The promocode is available only to a customer with exactly one paid purchase. Free, refunded and test orders do not count.
 * **Subscriptions on block** (Settings → Blacklist → Sources). Defines what happens to a customer's subscriptions when they are added to the blacklist: subscriptions keep working (default), are disabled, or are deleted together with the user in the panel. The setting applies to customers blocked after it is saved; unblocking does not re-enable disabled subscriptions. A manual block of a user by an admin does not affect subscriptions.
 * **Captcha before the trial** (Settings → Telegram bot → Requirements). Before a free trial is granted in the bot, the customer picks an emoji from a picture. Modes: “Always” or “On surge” (default). After two wrong answers the trial is postponed for an hour. Paid trials, regular purchases and the web cabinet are not affected. Off by default.
@@ -34,7 +34,8 @@ Remnashop 1.2 works with web cabinet 1.1, but the separate payment method step, 
 * **Snow** (Settings → Appearance). A seasonal decoration for the dashboard and the web cabinet separately: snowfall, or snowfall with drifts on the cards. Off by default.
 * **Background animation** (Settings → Appearance). The shader setting is renamed. With the animation off or on a slow graphics card, the background stays a still gradient in the shop's colors.
 * **Bot webhook through a relay.** The optional `BOT_WEBHOOK_DOMAIN` variable sets the domain the `telegram` process uses for the webhook instead of `APP_DOMAIN`. Use it when Telegram cannot reach the shop's server directly.
-* **Dashboard:** feature switches moved into the settings card headers; scheduled backups and manual runs are combined into one card; the 404, error and sign-in wait screens are redesigned.
+* **Dashboard:** feature switches moved into the settings card headers, including issuing and revoking site review access; scheduled backups and manual runs are combined into one card; the 404, error and sign-in wait screens are redesigned.
+* **Web cabinet:** the payment method is chosen in a separate step before the order summary; the auto-renewal card has a new header; service screens (404, error, unsubscribe) are split into two halves; the page title is shown in full when it fits.
 
 **Behavior changes:**
 
@@ -51,14 +52,16 @@ These affect third-party integrations that use API tokens.
 
 Removed fields — integrations that use them need to be updated:
 
-* The `min_amount` field is removed from currency rates (`GET /currency-rates` and the requests that change them): the minimum is set on the gateway.
-* In the overview node card, `last_status_change` is replaced by `offline_since`.
+* The `min_amount` field is removed from currency rates: from the `GET /pricing/book` response and from the `PUT /pricing/rates/{currency}` and `POST /pricing/actions/preview` requests. The minimum is set on the gateway.
+* In the `GET /overview/nodes` response, `last_status_change` is replaced by `offline_since`.
 
 New routes and fields:
 
 * `GET` and `PATCH /blacklist/settings` — the subscription action on block. Changing it with an API token is not available.
 * `GET /users/{id}/panel-candidates`, `POST /users/{id}/panel-candidates/lookup` and `POST /users/{id}/actions/link-panel-user` — syncing a customer with the panel.
 * `POST /users/me/identities/telegram/actions/check` — checking the Telegram link confirmation in the bot.
+* `PATCH /gateways/TELEGRAM_STARS` with `cabinet_enabled: true` is refused with `GATEWAY_CABINET_UNSUPPORTED`.
+* The users list can be sorted by activity: `sort=last_seen`.
 * The `min_amount` field on gateways; `min_amount_raise` and `method_markup_percent` in the price quote and `min_amount_raise` in transactions; `discount_purchase_limit` on plans; the `ONE_PURCHASE` promocode availability value; `captcha_mode` in the web cabinet sign-in settings.
 
 **Fixes:**
