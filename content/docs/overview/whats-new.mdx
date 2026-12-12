@@ -5,6 +5,82 @@ icon: Sparkles
 
 <Release current>
 
+## 1.2.0 (December 12, 2026)
+
+Release of Remnashop 1.2.0 and web cabinet 1.2.0. The subscription page is unchanged; the compatible version is `1.0.x`.
+
+**Update order:**
+
+1. Update Remnashop. Database migrations are applied automatically when `api` starts; no manual steps are required.
+2. Update the web cabinet to 1.2.0.
+3. If you edited the Referrals window in the bot, add the referral link copy buttons to it (Settings → Telegram bot → Window editor, the referrals window) or reset the window. Shops that never edited this window get the buttons automatically.
+
+Remnashop 1.2 works with web cabinet 1.1, but the separate payment method step, the minimum payment and markup labels, Telegram link confirmation in the bot and the sign-up surge captcha are available only in web cabinet 1.2. Web cabinet 1.1 shows the summary total without the raise to the gateway's minimum payment; the raised amount appears only on the payment method row and the pay button.
+
+**New features:**
+
+* **Minimum payment amount** (Settings → Payment gateways). Each gateway has a minimum payment amount. When the amount due after discounts and markup is below it, the amount is raised to the minimum; the raise is stored in the order and is not part of the plan price, the plan change credit or refunds. When the field is empty, the default for the gateway's currency applies: 1 ₽, 1 ⭐ or 0.1 $. The minimum is recorded in the auto-renewal consent. The bot and the web cabinet mark such a payment method as the minimum payment.
+* **Discounted purchase limit** (Plans → Discount). The plan discount dialog sets how many discounted purchases one customer can make. Paid purchases of this plan since the discount start count, including renewals and plan changes; refunds do not. An unpaid discounted order holds a purchase until its payment window expires (30 minutes). Once the limit is used, the customer buys the plan without the plan discount; their personal discount and promocodes still apply. There is no limit by default.
+* **Promocode for customers with one purchase** (Promocodes → Who can use it → “Bought exactly once”). The promocode is available only to a customer with exactly one paid purchase. Free, refunded and test orders do not count.
+* **Subscriptions on block** (Settings → Blacklist → Sources). Defines what happens to a customer's subscriptions when they are added to the blacklist: subscriptions keep working (default), are disabled, or are deleted together with the user in the panel. The setting applies to customers blocked after it is saved; unblocking does not re-enable disabled subscriptions. A manual block of a user by an admin does not affect subscriptions.
+* **Captcha before the trial** (Settings → Telegram bot → Requirements). Before a free trial is granted in the bot, the customer picks an emoji from a picture. Modes: “Always” or “On surge” (default). After two wrong answers the trial is postponed for an hour. Paid trials, regular purchases and the web cabinet are not affected. Off by default.
+* **Trial revocation** (Settings → Telegram bot → Requirements). When a customer leaves the channel, the trial can be kept, paused or revoked; when they block the bot, it can be revoked. A revoked trial is not restored by subscribing again or unblocking the bot. Paid subscriptions and paid trials are not affected. Both settings are off by default.
+* **Captcha on a sign-up surge** (Settings → Web cabinet → Captcha on email sign-in → When to ask). In the “On surge” mode the captcha turns on by itself when sign-ups or trials in the bot and the web cabinet in the last hour are 5 times above the usual rate (at least 30 sign-ups or 20 trials), and turns off an hour after the surge ends. A surge is also shown in the Needs attention block on the overview and sent to admins as a system notification. The default mode is “Always”, as before.
+* **Sync a customer with the panel** (Users → user card → Actions → Sync with the panel). The window shows how the customer's subscriptions differ from the panel and lets you pull a subscription from the panel or push it to the panel. The Remnawave tab lists panel users with the same Telegram ID or email; a free panel user can be linked to the customer as a subscription.
+* **Customer's last activity** (Users). The Activity column and a row in the user card show when the customer last used the bot or the web cabinet. The list can be sorted by activity.
+* **Renewal instead of a second purchase.** When a customer has one paid subscription, the bot offers to renew it before a new purchase; the web cabinet offers the same choice.
+* **Payment method markup label.** The bot and the web cabinet show the markup next to the payment method's price, for example “SberPay — 290 ₽ (+3.5%)”. If you overrode the `btn-purchase.method` button text, add the `$markup` variable to it.
+* **Telegram link confirmation in the bot.** When a customer links Telegram to a web cabinet account, the bot shows which account is being linked and asks to confirm with a button; the link completes in the web cabinet tab that requested it. Linking no longer depends on the browser Telegram opens on a phone.
+* **Snow** (Settings → Appearance). A seasonal decoration for the dashboard and the web cabinet separately: snowfall, or snowfall with drifts on the cards. Off by default.
+* **Background animation** (Settings → Appearance). The shader setting is renamed. With the animation off or on a slow graphics card, the background stays a still gradient in the shop's colors.
+* **Bot webhook through a relay.** The optional `BOT_WEBHOOK_DOMAIN` variable sets the domain the `telegram` process uses for the webhook instead of `APP_DOMAIN`. Use it when Telegram cannot reach the shop's server directly.
+* **Dashboard:** feature switches moved into the settings card headers, including issuing and revoking site review access; scheduled backups and manual runs are combined into one card; the 404, error and sign-in wait screens are redesigned.
+* **Web cabinet:** the payment method is chosen in a separate step before the order summary; the auto-renewal card has a new header; service screens (404, error, unsubscribe) are split into two halves; the page title is shown in full when it fits.
+
+**Behavior changes:**
+
+* Plan prices are no longer raised to the currency minimum (10 ₽, 0.01 $, 1 ⭐). The lower bound of a payment is now the gateway's minimum payment amount.
+* The bot and the web cabinet show a subscription past its end date as expired, even if the panel's expiry webhook was not received.
+* Telegram Stars cannot be enabled for the web cabinet: Stars are paid only in Telegram. A migration switches this channel off for the Stars gateway; in the Mini App Stars remain available as before.
+* When a subscription enters the grace period, the customer's open connections are dropped and the new limits apply at once.
+* Repeated torrent traffic block reports are written to the event log and sent in notifications at most once an hour per subscription.
+* A paused ad link with attributed users can be deleted; its statistics are removed, the users stay.
+
+**API changes:**
+
+These affect third-party integrations that use API tokens.
+
+Removed fields — integrations that use them need to be updated:
+
+* The `min_amount` field is removed from currency rates: from the `GET /pricing/book` response and from the `PUT /pricing/rates/{currency}` and `POST /pricing/actions/preview` requests. The minimum is set on the gateway.
+* In the `GET /overview/nodes` response, `last_status_change` is replaced by `offline_since`.
+
+New routes and fields:
+
+* `GET` and `PATCH /blacklist/settings` — the subscription action on block. Changing it with an API token is not available.
+* `GET /users/{id}/panel-candidates`, `POST /users/{id}/panel-candidates/lookup` and `POST /users/{id}/actions/link-panel-user` — syncing a customer with the panel.
+* `POST /users/me/identities/telegram/actions/check` — checking the Telegram link confirmation in the bot.
+* `PATCH /gateways/TELEGRAM_STARS` with `cabinet_enabled: true` is refused with `GATEWAY_CABINET_UNSUPPORTED`.
+* The users list can be sorted by activity: `sort=last_seen`.
+* The `min_amount` field on gateways; `min_amount_raise` and `method_markup_percent` in the price quote and `min_amount_raise` in transactions; `discount_purchase_limit` on plans; the `ONE_PURCHASE` promocode availability value; `captcha_mode` in the web cabinet sign-in settings.
+
+**Fixes:**
+
+* **Bot:** the subscription card title starts with the plan's icon (“📦 Subscription: Basic”); a trial no longer repeats its plan's name. An overridden `msg-subscription-card` text keeps working.
+* **Bot:** the referral link copy buttons can be placed in the window editor.
+* **Bot:** the browser invite link is hidden when every browser sign-in method of the web cabinet is off.
+* **Bot:** when a banner file is lost with the media volume, windows are shown without the banner, and the default banner is created again when `api` starts.
+* **Payment gateways:** RioPay and Valutix receive the user ID that some payment methods require.
+* **Dashboard:** a node's offline time is taken from the connection-lost webhook instead of showing “less than a minute ago”.
+* **Dashboard:** the renewal notification shows the paid term instead of the first purchase's term.
+* **Dashboard:** a warning is shown when the allowed email domains restriction is on and the list is empty.
+* **Web cabinet:** the captcha appears even if it was turned on after the sign-in page was opened.
+* **Web cabinet:** in the app installed on iOS, the page is drawn under the status bar.
+
+</Release>
+
+<Release tag="v1.1.0">
+
 ## 1.1.0 (December 6, 2026)
 
 Release of Remnashop 1.1.0 and web cabinet 1.1.0. The subscription page is unchanged; the compatible version is `1.0.x`.
