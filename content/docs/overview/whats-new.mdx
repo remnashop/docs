@@ -5,6 +5,34 @@ icon: Sparkles
 
 <Release current>
 
+## 1.2.1 (December 13, 2026)
+
+Release of Remnashop 1.2.1 and web cabinet 1.2.1. There are no database migrations. The subscription page is unchanged; the compatible version is `1.0.x`.
+
+**Update order:**
+
+1. Update Remnashop.
+2. Update the web cabinet to 1.2.1.
+
+Remnashop 1.2.1 works with web cabinet 1.2.0, but there the bot sign-in follows the previous flow, without confirmation in the bot.
+
+**Behavior changes:**
+
+* **Web cabinet sign-in through the Telegram bot.** The bot shows the sign-in request with the device and IP address and asks to confirm it with “Sign in” or decline it with “Cancel”; the sign-in completes in the web cabinet tab that requested it. Sign-in no longer depends on the browser Telegram opens on the phone: on iPhone the link from the bot opened in Telegram's in-app browser and the sign-in failed.
+
+**API changes:**
+
+* `POST /auth/telegram/actions/check` checks whether the sign-in was confirmed in the bot; the `POST /auth/telegram/deeplink` response gains a `token` field. These routes are used by the web cabinet and do not affect third-party integrations.
+
+**Fixes:**
+
+* **Analytics:** deleted customers are no longer counted in registrations, trials and new users: in conversion, the funnel, sources, trial statistics, the daily report, the overview and the monthly recap.
+* **Dashboard:** clearer labels for the snow options, and the appearance reset warning now says that reset also deletes the PWA icon (Settings → Appearance).
+
+</Release>
+
+<Release tag="v1.2.0">
+
 ## 1.2.0 (December 12, 2026)
 
 Release of Remnashop 1.2.0 and web cabinet 1.2.0. The subscription page is unchanged; the compatible version is `1.0.x`.
