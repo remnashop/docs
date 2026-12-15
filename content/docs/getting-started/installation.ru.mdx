@@ -210,6 +210,14 @@ WEBHOOK_URL=https://shop.domain.com/api/v1/remnawave
 Замените `shop.domain.com` на ваш реальный домен.
 </Callout>
 
+<Method only="same">
+
+<Callout type="idea">
+Вместо домена можно указать внутренний адрес: `WEBHOOK_URL=http://remnashop:5000/api/v1/remnawave`. В этом случае доставка вебхуков не зависит от домена, сертификата и обратного прокси.
+</Callout>
+
+</Method>
+
 Найдите переменную `WEBHOOK_SECRET_HEADER` в этом же файле и скопируйте её значение:
 
 ```bash title="Содержимое файла .env панели"
