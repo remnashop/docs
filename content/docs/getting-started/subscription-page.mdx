@@ -92,20 +92,22 @@ Everything else goes in a `remnashop.json` file. Every key is optional:
     "faviconUrl": "https://domain.com/favicon.png",
     "themeColor": "#12101a",
     "primaryColor": "#22d3ee",
-    "shaderEnabled": true,
+    "backgroundMode": "ANIMATED",
     "shaderBase": "#12101a",
-    "shaderTones": ["#172028", null, null]
+    "shaderTones": ["#172028", null, null],
+    "themeColors": { "foreground": "#e8ecfb", "tint": "#ffffff" },
+    "customCss": ":root { --radius-card: 24px; }"
   }
 }
 ```
 
 | Key | What it does |
 | --- | ------------ |
-| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes through the cabinet the shop's look (name, logo, accent colour and shader from “Settings” → “Appearance” → “Web cabinet”) and its support link. Customers see only the cabinet's public address, never the dashboard's. |
+| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes through the cabinet the shop's look (name, logo, accent colour, background, interface colours and custom CSS from “Settings” → “Appearance” → “Web cabinet”) and its support link. Customers see only the cabinet's public address, never the dashboard's. |
 | `renewUrl` | The renew button on an expired or limited subscription. Without it, the cabinet's purchase page (`cabinetUrl` + `/purchase`); without a cabinet, the bot. |
 | `botUrl` | The bot link: in the header when `cabinetUrl` isn't set, otherwise under the main buttons. Without it, no bot is shown. |
 | `supportUrl` | The support button in the header. Without it, the shop's support link, then the panel config's. |
-| `appearance` | The same look fields set by hand; each one set here wins over the cabinet's. Logos are tried in order — yours, the cabinet's, the panel config's — until one loads. An invalid colour, link or flag is ignored. |
+| `appearance` | The same look fields set by hand; each one set here wins over the cabinet's. Logos are tried in order — yours, the cabinet's, the panel config's — until one loads. An invalid colour, link or value is ignored. Colours in `themeColors` are replaced one by one: a colour set here wins over the cabinet's colour of the same name, the others stay as in the cabinet. `shaderEnabled` from earlier versions still works: `true` means animated, `false` a solid colour. |
 
 <Tabs items={['Image', 'Frontend only']}>
 <Tab value="Image">
@@ -143,6 +145,18 @@ A browser that saw the cabinet's look before shows it at once and refreshes it i
 <Callout type="warn">
 With “Service availability” set to “Closed”, the page hides the bot, cabinet and renew buttons — even ones set in `remnashop.json` — and keeps support. With payments switched off, only renewing goes away.
 </Callout>
+
+</Section>
+
+<Section title="Cabinet look" description="Background, interface colours and custom CSS" icon="Palette">
+
+The subscription page follows the web cabinet's look (“Settings” → “Appearance” → “Web cabinet”). This needs Remnashop 1.3 or later and subscription page 1.1 or later; with an earlier Remnashop the page shows only the accent colour and the shader, as before.
+
+- **Background** (`backgroundMode`): “Animated” (`ANIMATED`), “Gradient” (`STATIC`) or “Solid” (`SOLID`). “Gradient” shows the same gradient standing still, “Solid” fills the background with the base colour and no shader. The background colour also sets the browser bar's colour unless `themeColor` is given.
+- **Interface colours** (`themeColors`, under “Advanced settings”): the colours with the same names as in the cabinet apply: `foreground`, `muted-foreground`, `surface`, `popover`, `border`, `glass-border`, `tint`, `well`, `success`, `warning`, `error`. A value is `#RRGGBB` or `#RRGGBBAA`.
+- **Custom CSS** (`customCss`, under “Advanced settings”): the subscription page has its own markup, so only the variables the page has are taken from the cabinet's CSS, set in a rule for `:root` or `html`: the interface colours above as `--color-<name>`, plus `--color-primary`, `--color-primary-hover`, `--color-primary-foreground`, `--color-accent` and `--radius-card`. Other selectors and properties, rules inside `@media`, `@import` and values with `url()` are not applied.
+
+When “Advanced settings” is switched off in the cabinet's appearance, the interface colours and CSS are not applied on the subscription page either. Values from `remnashop.json` go through the same checks.
 
 </Section>
 
