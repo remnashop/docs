@@ -5,6 +5,105 @@ icon: Sparkles
 
 <Release current>
 
+## 1.3.0 (DATE)
+
+Release of Remnashop 1.3.0, web cabinet 1.3.0 and subscription page 1.1.0.
+
+**Update order:**
+
+1. Update Remnashop. Database migrations run automatically when `api` starts; no manual steps are required. Restart `api` and `worker` together: a `worker` of the previous version drops tasks it does not know.
+2. Update the web cabinet to 1.3.0.
+3. Update the subscription page to 1.1.0, if it is installed.
+
+Remnashop 1.3 works with web cabinet 1.2 and subscription page 1.0. Saved cards, one-tap payment, the personal data consent step, the subscription pause notice, and custom CSS and interface colors in the web cabinet are available only in web cabinet 1.3. Subscription page 1.1 works with Remnashop 1.2 and keeps its previous look; it applies the cabinet's interface colors, background mode and custom CSS with Remnashop 1.3.
+
+<Callout type="warn">
+Do not turn on the personal data consent until the web cabinet is updated to 1.3. Web cabinet 1.2 shows the consent in the common document acceptance window, without a step of its own and the “I give my consent” button.
+</Callout>
+
+**New features:**
+
+* **Subscription pause** (Subscriptions → subscription → “Pause”). An admin switches a subscription off for 30 minutes, an hour, a day, 7 days, until a chosen date or indefinitely, and picks a reason: torrents, subscription sharing, rule violation, payment review or other. A pause with a term is lifted automatically. With “Notify the customer” on, the customer gets a message about the pause with the reason and the comment; the bot and the web cabinet show the pause on the subscription card. With “Give the days back when lifted” on, the subscription term is extended by the time paused. During a pause with a term, renewal and auto-renewal keep working; during an indefinite pause renewal is unavailable and auto-renewal is closed. Both options are off by default. The “Disable” and “Enable” menu items are replaced by “Pause” and “Resume”.
+* **One record of switch-off reasons.** Switching off at expiry, pausing a trial when the customer leaves the required channel, switching off by the blacklist, an admin pause and switching off in the Remnawave panel are stored separately. A subscription is switched back on only once the last reason is lifted. A subscription switched off directly in the Remnawave panel is shown as “Disabled in the panel”.
+* **Saved cards and one-tap payment** (Settings → Payment gateways → YooKassa → “One-tap payment with a saved card”). A card saved during a payment with auto-renewal belongs to the customer's account rather than to one subscription. With the setting on, the customer pays for purchases with a saved card without the payment page. The bot gets a “Saved payment methods” button and the web cabinet lists the cards in the profile; the customer can unlink a card, which turns off auto-renewal of the subscriptions on it. Cards saved before the update are offered for one-tap payment only after a new consent from the customer. Off by default.
+* **Auto-renewal for site review** (Settings → Web cabinet → Site review access → “Auto-renewal”). The site review account can turn on auto-renewal when paying in the web cabinet even while YooKassa accepts only one-time payments. The payment is real and the card is saved, but nothing is charged from it automatically. The setting is turned off together with the review access. Off by default.
+* **Personal data consent** (Settings → General → Legal documents → “Personal data consent”). A separate document that the bot and the web cabinet ask for as a step of its own, with an “I give my consent” button, after the other pending documents. A consent given in one channel counts in the other. The document is asked for only after the shop saves its text and turns on showing it. The templates of the offer, the user agreement and the privacy policy were updated; saved texts are not changed.
+* **Interface colors and custom CSS** (Settings → Appearance → Advanced settings). The dashboard and the web cabinet each get their own colors of text, surfaces, borders, glass and statuses, and their own CSS of up to 64 KB. With advanced settings off, the colors and CSS stay saved but are not applied. The dashboard's saved CSS is not applied on the sign-in page and on the Appearance page, so a broken stylesheet cannot lock you out. The rescue menu (`docker compose run --rm remnashop cli`) has a new item that switches off custom colors and CSS. By default only the owner can change these settings; an admin needs this permission granted separately, and it is not available to API tokens.
+* **Background mode** (Settings → Appearance → Background). “Animated”, “Gradient” (the same gradient, standing still) or “Solid” (one color without the shader, the lightest on the GPU). The mode replaces the former background animation switch.
+* **Subscription page follows the web cabinet's look.** Subscription page 1.1 applies the cabinet's background mode, interface colors and the variables from its custom CSS. See the Subscription page section for details.
+* **One-time referral links** (Settings → Rewards → Referral program → Referral links). In “One-time” mode each link brings in one new user and expires after a set time (24 hours by default); a customer holds no more than a set number of unused links at once (3 by default). The bot and the web cabinet create a new link on request. When switching to this mode, permanent links customers have already posted stop bringing in referrals. In the “Invite only” access mode a permanent code is not an invitation in this mode. The default mode is “Permanent”, as before.
+* **Invited user reward after the first purchase** (Settings → Rewards → Referral program → Invited user reward). The reward can be given after the invited user's first paid subscription instead of at registration; trials and free plans do not count. Fake sign-ups through a link then earn nothing. The default is “Right at sign-up”.
+* **Keeping the link when all devices are reset** (Settings → General → “Change the link when resetting all devices”). With the setting off, a customer who deletes all devices in the bot or the web cabinet keeps the same subscription link: devices lose access through a change of the subscription credentials. Anyone who has the link can connect again. On by default, with the previous behavior.
+* **Remnawave webhook warnings** (Overview → Needs attention). The card reports that webhooks are turned off in the Remnawave panel (`WEBHOOK_ENABLED`) or that the shop rejects webhooks because of an invalid signature. Without webhooks the shop does not learn about connections, devices, subscription expiry and node outages.
+* **Subscription QR code** (Subscriptions → subscription → “Show QR code”). A connection QR code and the subscription link; the QR code can be copied as an image.
+* **Hiding the main menu's “Connect” button** (Settings → Telegram bot → Window editor). The main menu button can be hidden, deleted or given a visibility condition. The “Connect” button on the subscription card stays required.
+* **A button on its own row between rows** (Settings → Telegram bot → Window editor). A button dragged to the top edge of any row takes its own row above it.
+* **Staff sign-in methods** (Profile → Sign-in methods). A staff member links the Telegram account for the bot and notifications from the dashboard profile, even with Telegram sign-in off, and an email by code. Google and Yandex are linked in the web cabinet profile. The web cabinet's sign-up email domain restriction does not apply to staff.
+* **New announcement notifications.** Admins with push notifications on get one notification about a new announcement from the developers.
+* **Dashboard on a phone.** Every page and settings tab fits a phone screen; the desktop layout is unchanged.
+
+**Behavior changes:**
+
+* The dashboard bell shows only the notification groups for which the admin turned on push or the bot (Profile → Notifications). With default settings it shows security, failures and infrastructure; the event log keeps everything, as before. Unfulfilled paid orders and failed broadcasts moved to the “Failures” group, which is on by default; the migration keeps the channels on which admins received these events.
+* The bot's purchase confirmation is laid out like the web cabinet's order summary: the plan and the price in separate blocks, the sum on the pay button, the offer and the auto-renewal terms as links instead of a separate button. The texts `msg-purchase-confirm`, `frg-purchase-terms-notice`, `btn-purchase.pay` and `btn-recurring.consent-*` changed. If you overrode them, your texts keep working, without the new summary lines.
+* The bot's default “Referrals” window shows the referral links in its text instead of two copy buttons. Shops that edited this window in the editor keep their version.
+* A customer at the subscription limit because of their own unpaid order can start a new purchase: the old unpaid order is canceled after a check with the payment gateway. If the customer still pays the canceled order, the subscription is issued.
+* Unblocking a customer switches back on the subscriptions the blacklist switched off after the update.
+* Subscriptions switched off before the update for reasons other than expiry or leaving the required channel, including those switched off by an admin or the blacklist, are shown as “Disabled in the panel” after the migration. Use “Resume” to switch such a subscription back on.
+* Remnawave panel reads for a customer in the bot and the web cabinet are limited to 5 seconds without retries: with a slow panel the customer gets the panel-unavailable message at once. Dashboard, background task and API token requests keep the previous timeouts.
+* Changes to plans, currency rates, languages and legal documents reach the bot within 10 seconds; translation changes reach notifications within 10 seconds.
+* The trial button in the main menu no longer checks squads in the panel; if the trial plan's squad was deleted in the panel, the refusal comes at activation.
+* The web cabinet's `/link/bot` page was removed: Telegram is linked only by confirmation in the bot, as in web cabinet 1.2.
+
+**API changes:**
+
+These affect third-party integrations that work through API tokens.
+
+Removed and changed routes and fields — integrations that use them need to be updated:
+
+* The `POST /users/me/identities/telegram/signin` route was removed; the `confirm_in_bot` field of `POST /users/me/identities/telegram/deeplink` is no longer used.
+* In the appearance update request, `shader_enabled` is replaced by `background_mode` (`ANIMATED`, `STATIC`, `SOLID`). Responses keep `shader_enabled` for compatibility with web cabinet 1.2.
+* `POST /subscriptions/{id}/actions/disable` places an indefinite pause without notifying the customer.
+* The `paused_by_channel_leave` and `expiry_disabled_at` fields are kept for compatibility and computed from the switch-off reasons.
+
+New routes and fields:
+
+* Bulk actions: `POST /subscriptions/bulk/extend`, `POST /subscriptions/bulk/delete`, `POST /users/bulk/delete`, `POST /users/bulk/block`, `POST /users/bulk/unblock`; progress through `GET /subscriptions/bulk/jobs/{job_id}` and `GET /users/bulk/jobs/{job_id}`. Records are selected by a list of `ids` (up to 500) or a filter; `dry_run` returns only the count.
+* `POST /subscriptions/{id}/actions/hold` and `POST /subscriptions/{id}/actions/lift-hold` pause a subscription; permissions `SUBSCRIPTIONS_HOLD_PLACE` and `SUBSCRIPTIONS_HOLD_LIFT`.
+* `GET /saved-methods/me` and `DELETE /saved-methods/me/{id}` for the customer's saved cards; the `saved_methods` field in `GET /checkout/methods` and `saved_method_id` in `POST /checkout`.
+* `GET` and `POST /referrals/me/invites` for one-time referral links; the `invitee_reward_trigger` field in the referral settings.
+* `GET` and `PUT /settings/appearance/{target}/theme` for interface colors and custom CSS; changing them is not available to API tokens.
+* `/auth/identities/*` for linking a staff member's Telegram and email from the dashboard.
+* The `recurring_consent` field in `PATCH /settings/cabinet-auth/review-access`, the `device_all_reset_changes_link` field in the shop settings.
+
+<Callout type="warn">
+Review the scopes of existing API tokens. Tokens with the `*`, `users:*` or `subscriptions:*` scopes (and their `:write` forms) gain the bulk action permissions, deleting users and subscriptions included. The `USERS_DELETE` permission can now be granted to a token.
+</Callout>
+
+<Callout type="warn">
+Do not repeat a bulk extend for records that failed with `INTERNAL_ERROR` or `REMNAWAVE_UNAVAILABLE` without checking the subscription's expiry date. That status means the outcome is unknown, and a repeated request may add the days twice.
+</Callout>
+
+**Fixes:**
+
+* **Bot:** the main menu no longer waits up to a minute when the Remnawave panel is slow or unreachable.
+* **Bot:** auto-renewal notifications have their own emoji, which can be changed on the translations page.
+* **Dashboard:** the default language comes first in the window editor, translations and legal documents after the default language is changed.
+* **Dashboard:** the admin row menu items (“Permissions”, “Sessions”, “Events”) open their own tab instead of the profile.
+* **Dashboard:** the ad link dialog is no longer cut off at the bottom.
+* **Dashboard:** tab strips scroll with a trackpad swipe and a mouse wheel.
+* **Dashboard:** with one-time referral links, the referral code reset is hidden in the user menu.
+* **Dashboard:** corrected hints for currency rates, plan availability, notification groups, plan discounts and conversion.
+* **Dashboard and web cabinet:** fixed the layout in Safari before 16.4.
+* **Web cabinet:** the warning about an invalid one-time referral link shows on the sign-in page.
+* **Web cabinet:** payment opens in Android WebView before version 120.
+* **Web cabinet:** the dashboard learns the web cabinet's version right after it is updated.
+* **Web cabinet:** subscription cards have scroll arrows on desktop; on iOS a card no longer stops halfway when swiped.
+
+</Release>
+
+<Release tag="v1.2.1">
+
 ## 1.2.1 (December 13, 2026)
 
 Release of Remnashop 1.2.1 and web cabinet 1.2.1. There are no database migrations. The subscription page is unchanged; the compatible version is `1.0.x`.
