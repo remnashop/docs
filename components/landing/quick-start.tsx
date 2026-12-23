@@ -12,7 +12,7 @@ function DocsLink({ lang, text }: { lang: string; text: string }) {
       className="border-fd-primary/35 bg-fd-primary/15 text-fd-primary hover:bg-fd-primary/20 inline-flex border h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors"
     >
       {text}
-      <ArrowRight className="size-4" />
+      <ArrowRight className="size-4 rtl:rotate-180" />
     </Link>
   );
 }
@@ -36,7 +36,7 @@ function Timeline({ lang, quickStart }: { lang: string; quickStart: QuickStartCo
           <li key={step.title} className="relative flex gap-4">
             {/* -bottom-5 bridges the list's gap-5 to the next number */}
             <span
-              className={`absolute top-9 left-[17px] w-px ${
+              className={`absolute top-9 start-[17px] w-px ${
                 index === quickStart.steps.length - 1
                   ? 'from-fd-primary/25 bottom-0 bg-linear-to-b to-transparent'
                   : 'bg-fd-primary/25 -bottom-5'

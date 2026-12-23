@@ -424,6 +424,7 @@ const en: Preview = {
   },
 };
 
+// The dashboard itself is in English and Russian only, so other languages see it in English.
 export function getPreview(lang: string) {
-  return lang === 'en' ? en : ru;
+  return lang === 'ru' ? ru : en;
 }

@@ -822,12 +822,15 @@ function renderScreen(preview: Preview, screen: PreviewScreen) {
   }
 }
 
+// a picture of the dashboard, which has no right-to-left layout
+const previewDir = 'ltr';
+
 export function DashboardPreview({ lang }: { lang: string }) {
   const preview = getPreview(lang);
   const [screen, setScreen] = useState<PreviewScreen>('overview');
 
   return (
-    <div className="mt-14 w-full sm:mt-20">
+    <div dir={previewDir} className="mt-14 w-full sm:mt-20">
       <div className="mb-4 flex justify-center">
         <div className="border-fd-border no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-full border bg-white/[0.03] p-1 backdrop-blur-md">
           {screens.map((key) => (

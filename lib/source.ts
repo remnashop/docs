@@ -9,8 +9,8 @@ const docs = defineDocs({
   dir: 'content/docs',
   docs: {
     // navTitle: a shorter label for the sidebar, where a long title would wrap or crowd its
-    // row; the page itself keeps the full title.
-    schema: pageSchema.extend({ navTitle: pageSchema.shape.title.optional() }),
+    // row; the page itself keeps the full title. translatedFrom: see lib/translation-state.ts.
+    schema: pageSchema.extend({ navTitle: pageSchema.shape.title.optional(), translatedFrom: pageSchema.shape.title.optional() }),
     postprocess: {
       includeProcessedMarkdown: true,
     },

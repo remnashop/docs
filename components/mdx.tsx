@@ -10,6 +10,7 @@ import { sectionId } from '@/lib/section-toc';
 import { Method, MethodSwitch } from '@/components/install-method';
 import { GitHubIcon } from '@/components/icons/github';
 import { gitConfig } from '@/lib/shared';
+import { getUiText } from '@/lib/ui-text';
 
 const calloutTones: Record<string, { tile: string; icon: string; Icon: LucideIcon }> = {
   info: { tile: 'border-fd-primary/25 bg-fd-primary/[0.05]', icon: 'bg-fd-primary/10 text-fd-primary', Icon: Info },
@@ -19,7 +20,7 @@ const calloutTones: Record<string, { tile: string; icon: string; Icon: LucideIco
   success: { tile: 'border-success/25 bg-success/[0.06]', icon: 'bg-success/10 text-success', Icon: CircleCheck },
 };
 
-function Callout({ type = 'info', title, children }: { type?: string; title?: ReactNode; children?: ReactNode }) {
+export function Callout({ type = 'info', title, children }: { type?: string; title?: ReactNode; children?: ReactNode }) {
   const tone = calloutTones[type === 'warn' ? 'warning' : type === 'tip' ? 'info' : type] ?? calloutTones.info;
   return (
     <div className={`my-4 flex gap-3 rounded-2xl border px-4 py-3 text-sm ${tone.tile}`}>
@@ -95,8 +96,6 @@ function Cards({ children }: { children?: ReactNode; className?: string }) {
   );
 }
 
-const changelogLabel: Record<string, string> = { ru: 'Полный список изменений', en: 'Full changelog' };
-
 // Without a tag the corner link goes to the list of releases.
 function Release({
   current = false,
@@ -112,7 +111,7 @@ function Release({
   const href = `https://github.com/${gitConfig.user}/${gitConfig.repo}/releases${tag ? `/tag/${tag}` : ''}`;
   return (
     <section
-      className={`glass-panel relative my-5 rounded-3xl px-5 py-1 sm:px-6 [&>h2:first-child]:mt-5 [&>h2:first-child]:pr-12 sm:[&>h2:first-child]:pr-64 ${
+      className={`glass-panel relative my-5 rounded-3xl px-5 py-1 sm:px-6 [&>h2:first-child]:mt-5 [&>h2:first-child]:pe-12 sm:[&>h2:first-child]:pe-64 ${
         current ? 'bg-fd-accent/60 [&>h2:first-child]:text-fd-primary' : ''
       }`}
     >
@@ -122,10 +121,10 @@ function Release({
         href={href}
         target="_blank"
         rel="noreferrer noopener"
-        className="not-prose border-fd-border text-fd-foreground/90 absolute top-5 right-5 flex h-9 items-center gap-1.5 rounded-full border bg-white/[0.03] px-2.5 text-[13px] font-medium transition-colors hover:bg-white/[0.06] sm:right-6 sm:px-3.5"
+        className="not-prose border-fd-border text-fd-foreground/90 absolute top-5 end-5 flex h-9 items-center gap-1.5 rounded-full border bg-white/[0.03] px-2.5 text-[13px] font-medium transition-colors hover:bg-white/[0.06] sm:end-6 sm:px-3.5"
       >
         <GitHubIcon className="size-4" />
-        <span className="hidden sm:inline">{changelogLabel[lang] ?? changelogLabel.en}</span>
+        <span className="hidden sm:inline">{getUiText(lang).fullChangelog}</span>
       </a>
     </section>
   );

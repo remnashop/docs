@@ -63,7 +63,7 @@ export function Features({ lang }: { lang: string }) {
             className="border-fd-primary/35 bg-fd-primary/15 text-fd-primary hover:bg-fd-primary/20 inline-flex border h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-colors"
           >
             {featuresMore}
-            <ArrowRight className="size-4" />
+            <ArrowRight className="size-4 rtl:rotate-180" />
           </Link>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>

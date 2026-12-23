@@ -219,8 +219,10 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop
   },
 };
 
+const landings: Record<string, Landing> = { en, ru };
+
 export function getLanding(lang: string) {
-  return lang === 'en' ? en : ru;
+  return landings[lang] ?? en;
 }
 
 // The docs entry point is the introduction, not the bare /docs index.

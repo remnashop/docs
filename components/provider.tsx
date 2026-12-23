@@ -3,7 +3,7 @@ import SearchDialog from '@/components/search';
 import { RootProvider } from 'fumadocs-ui/provider/base';
 import { FrameworkProvider, type Framework } from 'fumadocs-core/framework';
 import { provider } from '@/lib/translations';
-import { i18n, localeSwitchPath, LOCALE_STORAGE_KEY } from '@/lib/i18n';
+import { getLocaleInfo, i18n, localeSwitchPath, LOCALE_STORAGE_KEY } from '@/lib/i18n';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -34,6 +34,7 @@ export function Provider({ lang, children }: { lang: string; children: ReactNode
       Image={Image as Framework['Image']}
     >
       <RootProvider
+        dir={getLocaleInfo(lang).dir}
         i18n={{
           ...provider(lang),
           onLocaleChange: (target) => {

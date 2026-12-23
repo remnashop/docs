@@ -40,7 +40,7 @@ export function Hero({ lang }: { lang: string }) {
         >
           <BookOpen className="size-4" />
           {hero.primaryCta}
-          <ArrowRight className="size-4" />
+          <ArrowRight className="size-4 rtl:rotate-180" />
         </Link>
         <a href={repoUrl} className={outlineButton}>
           <GitHubIcon className="size-4" />

@@ -3,6 +3,7 @@ import { appName, telegramUrl } from './shared';
 import { TelegramIcon } from '@/components/icons/telegram';
 import { GitHubLink } from '@/components/github-link';
 import { withLocale } from './i18n';
+import { getUiText } from './ui-text';
 
 export function baseOptions(lang: string): BaseLayoutProps {
   return {
@@ -22,11 +23,11 @@ export function baseOptions(lang: string): BaseLayoutProps {
     themeSwitch: { enabled: false },
     links: [
       {
-        text: lang === 'ru' ? 'Документация' : 'Documentation',
+        text: getUiText(lang).documentation,
         url: withLocale(lang, '/docs/overview/introduction'),
       },
       {
-        text: lang === 'ru' ? 'Релизы' : 'Releases',
+        text: getUiText(lang).releases,
         url: withLocale(lang, '/docs/overview/whats-new'),
       },
       {
@@ -61,7 +62,7 @@ export function docsOptions(lang: string): BaseLayoutProps {
           <span className="flex flex-col">
             <span className="text-[15px] leading-[22px] font-bold tracking-tight">{appName}</span>
             <span className="text-fd-muted-foreground text-[11px] leading-4 font-medium">
-              {lang === 'ru' ? 'Документация' : 'Documentation'}
+              {getUiText(lang).documentation}
             </span>
           </span>
         </span>
