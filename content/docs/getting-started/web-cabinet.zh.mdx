@@ -220,7 +220,7 @@ http:
 ```
 
 <Callout type="warn">
-如果用户中心域名经过 Cloudflare 代理（橙色云朵），请按照 [Cloudflare](/zh/docs/reverse-proxy/cloudflare) 页面进行配置，否则所有客户都会显示为 Cloudflare 的地址，并共用同一份请求频率限制。
+如果用户中心域名经过 Cloudflare 代理（橙色云朵），请按照 [Cloudflare](/zh/docs/reverse-proxy/cloudflare) 页面进行配置，否则所有客户端都会显示为 Cloudflare 的地址，并共用同一份请求频率限制。
 </Callout>
 
 <Method only="separate">
@@ -273,7 +273,7 @@ Traefik 路由
 连接指南在管理后台中编辑：“Settings” → “Web cabinet” 中的 “Connect guide”（连接指南） 卡片。Remnawave 订阅页显示同一份指南：保存时，Remnashop 会将应用写入 Remnawave 面板中关联的订阅页配置。
 
 * **主指南**关联到 `Default` 配置，显示给外部小队没有专用指南的客户。
-* **其他指南** — 卡片的 “⋯” 菜单：“Create”（新建）（在面板中新建配置）或 “Link to a panel config”（关联面板配置）（一次性复制现有配置的内容）。客户看到的是其外部小队对应的指南：在 Remnawave 面板中为外部小队选择订阅页配置，并在套餐中设置该外部小队。
+* **其他指南** — 卡片的 “⋯” 菜单：“Create”（新建，在面板中新建配置）或 “Link to a panel config”（关联面板配置，一次性复制现有配置的内容）。客户看到的是其外部小队对应的指南：在 Remnawave 面板中为外部小队选择订阅页配置，并在套餐中设置该外部小队。
 * 以 Remnashop 中的内容为准：直接在 Remnawave 面板中编辑的应用，会在下次从 Remnashop 保存时被覆盖。如果配置在面板中被更改，卡片会给出警告。
 
 <Callout type="warn">

@@ -244,7 +244,7 @@ const zh: Landing = {
     {
       icon: 'Network',
       title: '集成 Remnawave',
-      description: '与面板双向同步。直接在管理后台中发放、续期、管理设备和重置流量。',
+      description: '与面板双向同步。直接在管理后台中发放、续订、管理设备和重置流量。',
     },
     {
       icon: 'Package',
