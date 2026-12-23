@@ -102,7 +102,13 @@ On a large database the migration may take over 10 minutes. If `docker compose u
 
 **Step 6. Sign in to the dashboard**
 
-Open `https://shop.domain.com` (the domain from `APP_DOMAIN`) in a browser and set the owner's login and password — they are attached to the migrated owner account with all its data. Then in Settings → Telegram bot paste the bot token, save and restart the bot with the “Restart” button — the webhook secret is created automatically on the first save. You can remove `BOT_OWNER_ID` from `.env` afterwards.
+Get the setup code: it proves that the shop is yours, and the log has it until the owner sets a login and password.
+
+```bash title="Setup code"
+cd /opt/remnashop && docker compose logs remnashop | grep "Setup code"
+```
+
+Open `https://shop.domain.com` (the domain from `APP_DOMAIN`) in a browser, enter the setup code and set the owner's login and password — they are attached to the migrated owner account with all its data. Then in Settings → Telegram bot paste the bot token, save and restart the bot with the “Restart” button — the webhook secret is created automatically on the first save. You can remove `BOT_OWNER_ID` from `.env` afterwards.
 
 **Step 7. Delete the old-version data**
 

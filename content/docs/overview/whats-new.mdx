@@ -44,6 +44,8 @@ Do not turn on the personal data consent until the web cabinet is updated to 1.3
 
 **Behavior changes:**
 
+* Creating the owner account in a new installation or after moving from 0.x requires the setup code. The `remnashop` container logs it while there is no owner; see the [installation guide](/docs/getting-started/installation#step-8-first-sign-in). Running shops are not affected.
+* When an admin unbinds or replaces a user's Telegram, all of that user's sessions end. When a staff member disconnects or replaces a sign-in method in their profile, all of their sessions except the current one end: they need to sign in again on their other devices.
 * The dashboard bell shows only the notification groups for which the admin turned on push or the bot (Profile → Notifications). With default settings it shows security, failures and infrastructure; the event log keeps everything, as before. Unfulfilled paid orders and failed broadcasts moved to the “Failures” group, which is on by default; the migration keeps the channels on which admins received these events.
 * The bot's purchase confirmation is laid out like the web cabinet's order summary: the plan and the price in separate blocks, the sum on the pay button, the offer and the auto-renewal terms as links instead of a separate button. The texts `msg-purchase-confirm`, `frg-purchase-terms-notice`, `btn-purchase.pay` and `btn-recurring.consent-*` changed. If you overrode them, your texts keep working, without the new summary lines.
 * The bot's default “Referrals” window shows the referral links in its text instead of two copy buttons. Shops that edited this window in the editor keep their version.
