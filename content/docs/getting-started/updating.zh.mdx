@@ -1,0 +1,145 @@
+---
+translatedFrom: '1405c3ab4a53'
+title: 更新
+icon: RefreshCw
+---
+
+<Callout type="idea">
+更新前请查看[更新日志](/zh/docs/overview/whats-new)，了解是否有需要您处理的变更。
+</Callout>
+
+<Section title="Remnashop" description="机器人、管理后台与后台任务" icon="Package">
+
+```bash title="更新并重启"
+cd /opt/remnashop && docker compose pull && docker compose down && docker compose up -d && docker compose logs -f
+```
+
+```bash title="清理未使用的镜像"
+docker image prune
+```
+
+</Section>
+
+<Section title="用户中心" description="浏览器中的客户中心" icon="Globe">
+
+```bash title="更新并重启"
+cd /opt/remnashop/cabinet && docker compose pull && docker compose down && docker compose up -d && docker compose logs -f
+```
+
+</Section>
+
+<Section title="订阅页" description="订阅链接打开的页面" icon="Smartphone">
+
+见[订阅页](/zh/docs/getting-started/subscription-page#更新)。
+
+</Section>
+
+<Section title="从 0.x 迁移到 1.0" description="全新架构，沿用旧数据库" icon="TriangleAlert">
+
+1.0 的架构完全改变，因此上面的更新命令不适用。以下步骤适用于 0.1.0 起的任意 0.x 版本。旧数据库会在 1.0 首次启动时自动迁移：Remnashop 先将签名备份写入 `backups/`，再把旧表保留在单独的 `legacy` schema 中，因此在您删除旧表之前都可以回滚。
+
+<Callout type="error" title="彻底停止旧版本">
+在 1.0 中，`worker` 和 `scheduler` 容器更换了名称（`remnashop-worker` 取代 `remnashop-taskiq-worker`）。如果只替换文件并运行 `docker compose up -d`，旧容器会继续用旧代码操作已迁移的数据库。请使用**旧的** `docker-compose.yml` 停止旧版本，并用 `--remove-orphans` 启动 1.0。
+</Callout>
+
+**第 1 步：保留旧文件并停止旧版本**
+
+```bash title="复制文件并停止"
+cd /opt/remnashop && cp -p .env .env.old && cp docker-compose.yml docker-compose.old.yml && docker compose down
+```
+
+**第 2 步：下载新的 docker-compose.yml**
+
+选择与旧版本运行时相同的方式。
+
+```bash title="与面板在同一台服务器"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.internal.yml
+```
+
+```bash title="独立服务器"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.external.yml
+```
+
+**第 3 步：准备新的 .env**
+
+```bash title="新的 .env 与 JWT 密钥"
+curl -o .env https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/.env.example && chmod 600 .env .env.old && sed -i "s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')|" .env && nano .env
+```
+
+从 `.env.old` 中原样复制以下值：
+
+* `APP_DOMAIN`;
+* `APP_CRYPT_KEY` — **必须与旧值完全相同**。使用其他密钥时，迁移会在开始前中止，因为数据库中的机密数据是用它加密的；
+* `DATABASE_PASSWORD`，以及修改过的 `DATABASE_USER` 和 `DATABASE_NAME`：数据库已使用这些凭据创建，新密码无法打开；
+* `REMNAWAVE_HOST`、`REMNAWAVE_TOKEN`、`REMNAWAVE_WEBHOOK_SECRET`，以及已设置的 `REMNAWAVE_CADDY_TOKEN`、`REMNAWAVE_COOKIE`、`REMNAWAVE_CF_CLIENT_ID`、`REMNAWAVE_CF_CLIENT_SECRET`；
+* `REDIS_PASSWORD`（如已设置）；如果没有，请用列表后面的命令生成新密码；
+* `BOT_OWNER_ID` — 添加到文件末尾。迁移仅用它来确定所有者；没有它时，旧版本中具有所有者角色的用户将成为所有者。在 0.7 之前该变量名为 `BOT_DEV_ID`，请将其值复制到 `BOT_OWNER_ID`。
+
+```bash title="Redis 密码（旧版本未设置时）"
+sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
+```
+
+不要复制 `BOT_TOKEN`、`BOT_SECRET_TOKEN` 和其他已移除的变量（见下方列表），它们不再被读取。
+
+**第 4 步：在反向代理中添加机器人路由**
+
+在旧版本中，所有请求都发往 `remnashop:5000`。在 1.0 中，Telegram webhook `/api/v1/telegram` 由独立的 `remnashop-telegram:5001` 容器处理，请为它添加一条路由，其余保持不变。现成配置：[Caddy](/zh/docs/reverse-proxy/caddy)、[Nginx](/zh/docs/reverse-proxy/nginx)、[Traefik](/zh/docs/reverse-proxy/traefik)。
+
+<Callout type="idea">
+支付网关和 Remnawave 面板的 webhook 地址不变，无需修改它们的设置。
+</Callout>
+
+**第 5 步：启动 1.0**
+
+```bash title="启动并迁移数据库"
+docker compose pull && docker compose up -d --remove-orphans && docker compose logs -f remnashop
+```
+
+`remnashop` 日志中会显示迁移报告：迁移了什么、跳过了什么及原因，以及备份路径。迁移完成后，机器人、`worker` 和 `scheduler` 容器才会启动。
+
+<Callout type="warn">
+数据库较大时，迁移可能超过 10 分钟。如果 `docker compose up` 报告 `remnashop` 状态为 unhealthy，请等待日志中出现报告，然后再次运行 `docker compose up -d --remove-orphans`。
+</Callout>
+
+**第 6 步：登录管理后台**
+
+在浏览器中打开 `https://shop.domain.com`（`APP_DOMAIN` 的域名），设置所有者的用户名和密码，它们会绑定到已迁移的所有者账户，并保留其全部数据。表单会要求输入设置码：`api` 会把它写入日志（`docker compose logs remnashop | grep "Setup code"`），救援 CLI 的第 9 项也会显示。然后在 Settings → Telegram bot 中粘贴机器人 token，保存并点击 “Restart”（重启） 按钮重启机器人；webhook 密钥会在首次保存时自动生成。之后可以从 `.env` 中删除 `BOT_OWNER_ID`。
+
+**第 7 步：删除旧版本数据**
+
+确认一切正常后，在 [CLI](/zh/docs/getting-started/rescue-cli) 中用 “Delete old-version data”（删除旧版本数据） 删除 `legacy` schema：
+
+```bash title="CLI"
+docker compose run --rm remnashop cli
+```
+
+<Accordions>
+<Accordion title="迁移因错误中止">
+原因见 `remnashop` 日志。如果错误发生在备份之后，`backups/` 中会出现 `legacy-migration-failed.txt` 文件；只要它存在，`remnashop` 就不会重试迁移。请先解决问题，然后在 CLI 中运行 “Migrate data from the old version”（迁移旧版本数据），或删除该文件并运行 `docker compose up -d`。
+</Accordion>
+<Accordion title="退回旧版本">
+停止 1.0（`docker compose down`），在 CLI 中选择 “Roll back the migration”（回滚迁移），然后恢复旧文件并启动旧版本：
+
+```bash title="回到旧版本"
+mv .env.old .env && mv docker-compose.old.yml docker-compose.yml && docker compose up -d --remove-orphans
+```
+
+回滚会将旧版本数据恢复到迁移前的状态：在 1.0 中所做的更改都会丢失。如果之前使用的不是最新的 0.8 版本，CLI 会提示改用 “Restore backup”（恢复备份） 恢复迁移前的备份，请按提示操作。执行 “Delete old-version data” 之后，只能通过备份退回。
+</Accordion>
+</Accordions>
+
+**变更内容：**
+
+* 商店管理从机器人转移到 `APP_DOMAIN` 地址上的管理后台。机器人现在是可选的，原来的单一进程拆分为多个：`api`、`telegram`、`worker` 和 `scheduler`。
+* 所有者使用用户名和密码登录管理后台；`BOT_OWNER_ID` 仅用于迁移。
+* 机器人 token、webhook 密钥和代理在管理后台的机器人设置中填写，并加密存储在数据库中。
+* 语言、机器人命令、横幅和文本均在管理后台中配置。旧版本 `assets` 文件夹中的横幅和 `custom.ftl` 不会迁移。
+* API 文档从管理后台打开，单独的 Swagger 开关已取消。
+
+**`.env` 变量：**
+
+已移除：`BOT_TOKEN`、`BOT_DEV_ID`、`BOT_SECRET_TOKEN`、`BOT_PROXY_URL`、`BOT_SUPPORT_USERNAME`、`BOT_MINI_APP`、`BOT_SETUP_COMMANDS`、`BOT_USE_BANNERS`、`BOT_RESET_WEBHOOK`、`BOT_DROP_PENDING_UPDATES`、`APP_LOCALES`、`APP_DEFAULT_LOCALE`、`APP_SWAGGER_ENABLED`。
+
+新增：`APP_JWT_SECRET`（必填）、`APP_SECURE_COOKIES`、`APP_METRICS_ENABLED`、`APP_METRICS_PORT`、`APP_WORKERS`、`CABINET_DOMAIN`、`CABINET_PROXY_SECRET`、`WORKER_PROCESSES`、`WORKER_MAX_ASYNC_TASKS`、`DATABASE_MAX_CONNECTIONS`、数据库超时设置、`BOT_API_URL`、`REMNAWAVE_USERNAME_PREFIX`、`COMPOSE_PROFILES`、`ADMIN_API_PORT`，见[环境变量](/zh/docs/getting-started/environment)。
+
+</Section>

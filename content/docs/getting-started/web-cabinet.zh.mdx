@@ -1,0 +1,295 @@
+---
+translatedFrom: '7adfff19c8ff'
+title: 用户中心
+icon: Globe
+---
+
+<Section title="用户中心" description="工作方式与准备工作" icon="Globe">
+
+用户中心（web cabinet）是客户在浏览器和 Telegram Mini App 中使用的个人中心：登录、购买和续订订阅、连接、付款和推荐。它运行在独立的容器中，并通过自己的代理访问 Remnashop API，因此客户的浏览器只会看到用户中心的域名。界面目前提供英语和俄语。
+
+<Callout type="warn">
+请先按照[安装指南](/zh/docs/getting-started/installation)安装并启动 Remnashop。用户中心需要独立的域名，例如 `cabinet.domain.com`。
+</Callout>
+
+</Section>
+
+<Section title="安装方式" description="用户中心相对于 Remnashop 的运行位置" icon="Split">
+
+<MethodSwitch same="同一台服务器" separate="不同服务器" />
+
+<Method only="same">
+
+如果用户中心与 Remnashop 运行在同一台服务器上，请选择此方式。用户中心通过 Docker 内部网络访问 API。
+
+</Method>
+
+<Method only="separate">
+
+如果用户中心运行在另一台服务器上，请选择此方式。用户中心通过 Remnashop 域名以 HTTPS 访问 API。
+
+</Method>
+
+</Section>
+
+<Section title="第 1 步：创建目录" description="存放用户中心文件的目录" icon="FolderPlus">
+
+```bash title="创建目录"
+mkdir -p /opt/remnashop/cabinet && cd /opt/remnashop/cabinet
+```
+
+</Section>
+
+<Section title="第 2 步：下载所需文件" description="docker-compose.yml 与 .env" icon="Download">
+
+<Method only="same">
+
+```bash title="获取 docker-compose.yml（用户中心与 Remnashop 在同一台服务器）"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/docker-compose.prod.internal.yml
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="获取 docker-compose.yml（用户中心与 Remnashop 在不同服务器）"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/docker-compose.prod.external.yml
+```
+
+</Method>
+
+```bash title="获取 .env"
+curl -o .env https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/.env.example && chmod 600 .env
+```
+
+<Callout type="error">
+不要更改 `docker-compose.yml` 中的端口绑定 `127.0.0.1:5010`。用户中心信任反向代理传来的 `X-Forwarded-For` 请求头；如果直接暴露在公网上，任何客户端都可以伪造 IP。
+</Callout>
+
+</Section>
+
+<Section title="第 3 步：配置 .env" description="共享密钥与 API 地址" icon="KeyRound">
+
+用户中心将客户的 IP 地址传给 Remnashop，并用密钥证明其真实性。只有密钥与自身的一致时，Remnashop 才信任该地址。
+
+```bash title="生成密钥"
+sed -i "s|^CABINET_PROXY_SECRET=change_me$|CABINET_PROXY_SECRET=$(openssl rand -hex 32)|" .env && grep ^CABINET_PROXY_SECRET= .env
+```
+
+复制输出的值，第 4 步会用到。
+
+<Method only="same">
+
+<Callout type="idea">
+`API_URL` 保持不变：`http://remnashop:5000` 是 Remnashop 容器在 `remnawave-network` Docker 网络中的名称。请先启动 Remnashop 再启动用户中心，否则网络尚不存在，容器无法启动。
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+设置 Remnashop API 地址：
+
+```bash title="API 地址"
+sed -i "s|^API_URL=.*|API_URL=https://SHOP_DOMAIN|" .env
+```
+
+<Callout type="warn">
+将 `SHOP_DOMAIN` 替换为 Remnashop 的域名，即 `APP_DOMAIN` 的值。使用 `https://`，末尾不带斜杠：只有 Docker 网络中的容器名才可以使用 `http://`。
+</Callout>
+
+</Method>
+
+</Section>
+
+<Section title="第 4 步：配置 Remnashop" description="用户中心域名与共享密钥" icon="FileCog">
+
+<Method only="separate">
+
+在 Remnashop 服务器上执行此步骤。
+
+</Method>
+
+打开 Remnashop 的 `.env` 文件：
+
+```bash title="编辑 Remnashop 的 .env 文件"
+cd /opt/remnashop && nano .env
+```
+
+```bash title="Remnashop .env 内容"
+# Web cabinet domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+CABINET_DOMAIN=cabinet.domain.com
+
+# The same value as CABINET_PROXY_SECRET in the cabinet's .env (step 3).
+CABINET_PROXY_SECRET=change_me
+```
+
+重启 Remnashop 以应用更改：
+
+```bash title="重启 Remnashop"
+cd /opt/remnashop && docker compose up -d
+```
+
+<Callout type="warn">
+用户中心的 `.env` 与 Remnashop 的 `.env` 中的 `CABINET_PROXY_SECRET` 必须相同。如果密钥泄露，请生成新密钥并在两个文件中替换。
+</Callout>
+
+</Section>
+
+<Section title="第 5 步：启动用户中心" description="用户中心容器" icon="Play">
+
+```bash title="启动容器"
+cd /opt/remnashop/cabinet && docker compose up -d && docker compose logs -f -t
+```
+
+<Callout type="idea">
+如果缺少 `API_URL` 或 `CABINET_PROXY_SECRET`，或者密钥或地址格式不正确，容器会拒绝启动并在日志中写明原因。
+</Callout>
+
+</Section>
+
+<Section title="第 6 步：反向代理" description="通过域名访问用户中心" icon="ShieldCheck">
+
+将用户中心域名指向服务器（A 记录，与 Remnashop 域名相同），并添加到反向代理中。该域名的所有请求都转发到 `remnashop-cabinet:80` 容器，由它提供用户中心页面并将请求代理到 Remnashop API。
+
+<Callout type="idea">
+`remnashop-cabinet` 这个名称只能在 Docker 网络内解析。如果代理不在 Docker 中运行，请使用 `127.0.0.1:5010`。
+</Callout>
+
+对于 Caddy，在 Caddyfile 中添加一个站点块：
+
+```text title="Caddyfile"
+# WEB CABINET
+https://CABINET_DOMAIN {
+        encode
+        reverse_proxy http://remnashop-cabinet:80
+}
+```
+
+<Callout type="warn">
+将 `CABINET_DOMAIN` 替换为用户中心的域名，即 Remnashop `.env` 中 `CABINET_DOMAIN` 的值。
+</Callout>
+
+对于 Nginx，按照 [Nginx](/zh/docs/reverse-proxy/nginx) 页面中为 Remnashop 域名签发证书的命令，为用户中心域名签发证书，并将 `SHOP_DOMAIN` 替换为 `CABINET_DOMAIN`，将文件名中的 `shopdomain_` 替换为 `cabinetdomain_`。像 Remnashop 域名的文件一样，在 Nginx 的 `docker-compose.yml` 中挂载这两个文件，并在 `nginx.conf` 中添加：
+
+```nginx title="nginx.conf"
+upstream remnashop-cabinet {
+    server remnashop-cabinet:80;
+}
+
+server {
+    server_name CABINET_DOMAIN;
+
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+
+    location / {
+        proxy_pass http://remnashop-cabinet;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_certificate "/etc/nginx/ssl/cabinetdomain_fullchain.pem";
+    ssl_certificate_key "/etc/nginx/ssl/cabinetdomain_privkey.key";
+}
+```
+
+对于 Traefik，在 `config` 文件夹中的 `remnashop.yml` 旁创建 `remnashop-cabinet.yml`；Traefik 会自动读取并签发证书：
+
+```yaml title="remnashop-cabinet.yml"
+http:
+  routers:
+    remnashop-cabinet:
+      rule: "Host(`CABINET_DOMAIN`)"
+      entrypoints:
+        - https
+      tls:
+        certResolver: letsencrypt
+      service: remnashop-cabinet
+
+  services:
+    remnashop-cabinet:
+      loadBalancer:
+        servers:
+          - url: "http://remnashop-cabinet:80"
+```
+
+<Callout type="warn">
+如果用户中心域名经过 Cloudflare 代理（橙色云朵），请按照 [Cloudflare](/zh/docs/reverse-proxy/cloudflare) 页面进行配置，否则所有客户都会显示为 Cloudflare 的地址，并共用同一份请求频率限制。
+</Callout>
+
+<Method only="separate">
+
+<Callout type="idea">
+在独立服务器上，用户中心会自行创建 `remnawave-network` Docker 网络，因此“不同服务器”方式的代理配置无需修改即可使用。
+</Callout>
+
+</Method>
+
+<Cards>
+<Card title="Caddy" href="/zh/docs/reverse-proxy/caddy">
+安装并运行 Caddy
+</Card>
+<Card title="Nginx" href="/zh/docs/reverse-proxy/nginx">
+证书与 Nginx 配置
+</Card>
+<Card title="Traefik" href="/zh/docs/reverse-proxy/traefik">
+Traefik 路由
+</Card>
+</Cards>
+
+</Section>
+
+<Section title="第 7 步：登录方式" description="Telegram、Google、Yandex 与邮箱" icon="LogIn">
+
+客户的登录方式在管理后台中启用：“Settings”（设置） → “Web cabinet”（用户中心） 中的 “Cabinet sign-in”（用户中心登录） 卡片。每种方式都有内置说明；需要在各服务商处登记的地址如下。
+
+| 方式 | 登记位置 | 地址 |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| Telegram OAuth | @BotFather → 机器人 → Login Widget: Add a Redirect URI | `https://cabinet.domain.com/login/callback/telegram` |
+|  | @BotFather → 机器人 → Login Widget: Add a Trusted Origin | `https://cabinet.domain.com` |
+| Google | Google Cloud Console → Authorized redirect URIs | `https://cabinet.domain.com/login/callback/google` |
+| Yandex | Yandex OAuth → Redirect URI | `https://cabinet.domain.com/login/callback/yandex` |
+
+<Callout type="idea">
+通过 Telegram 机器人登录不需要 OAuth，只需在 “Settings” → “Telegram bot”（Telegram 机器人） 中设置机器人 token。如需通过邮箱验证码登录，请在同一选项卡的 “Mail server”（邮件服务器） 卡片中配置邮件。
+</Callout>
+
+**Mini App.** 要在 Telegram 内直接打开用户中心，请在 @BotFather 中选择机器人 → Mini Apps，启用 Main App 并填写 `https://cabinet.domain.com`。也可以把同一地址填入 Menu Button，这样就能从机器人聊天的菜单按钮打开用户中心。在 Telegram 内，客户会自动登录。
+
+<Callout type="warn">
+将 `cabinet.domain.com` 替换为您的用户中心域名。
+</Callout>
+
+</Section>
+
+<Section title="第 8 步：连接指南" description="用户中心与订阅页共用一份指南" icon="BookOpen">
+
+连接指南在管理后台中编辑：“Settings” → “Web cabinet” 中的 “Connect guide”（连接指南） 卡片。Remnawave 订阅页显示同一份指南：保存时，Remnashop 会将应用写入 Remnawave 面板中关联的订阅页配置。
+
+* **主指南**关联到 `Default` 配置，显示给外部小队没有专用指南的客户。
+* **其他指南** — 卡片的 “⋯” 菜单：“Create”（新建）（在面板中新建配置）或 “Link to a panel config”（关联面板配置）（一次性复制现有配置的内容）。客户看到的是其外部小队对应的指南：在 Remnawave 面板中为外部小队选择订阅页配置，并在套餐中设置该外部小队。
+* 以 Remnashop 中的内容为准：直接在 Remnawave 面板中编辑的应用，会在下次从 Remnashop 保存时被覆盖。如果配置在面板中被更改，卡片会给出警告。
+
+<Callout type="warn">
+订阅页（`remnawave/subscription-page`）只在启动时读取配置。保存或新建指南后，请重启其容器（标准 Remnawave 安装中为：`docker compose restart remnawave-subscription-page`）。`SUBPAGE_CONFIG_UUID` 请保持默认值，否则订阅页会向所有人显示同一份配置，而用户中心则按小队选择指南。
+</Callout>
+
+<Callout type="idea">
+订阅页可以采用用户中心的风格，见[订阅页](/zh/docs/getting-started/subscription-page)。
+</Callout>
+
+</Section>
+
+<Section title="检查" description="通过域名打开用户中心" icon="CircleCheck">
+
+在浏览器中打开 `https://cabinet.domain.com`，应显示用户中心的登录页。请用任一已启用的方式登录。
+
+用户中心的更新方法见[更新](/zh/docs/getting-started/updating)页面。
+
+</Section>

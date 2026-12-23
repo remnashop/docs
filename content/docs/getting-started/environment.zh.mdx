@@ -1,0 +1,123 @@
+---
+translatedFrom: '186d02cc1926'
+title: 环境变量
+icon: SlidersHorizontal
+navTitle: .env 变量
+---
+
+<Section title="常规" description="域名、加密与会话" icon="Settings">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_DOMAIN` | <Yes /> | — | Remnashop 的域名，不带 HTTP/HTTPS，末尾不带斜杠。管理后台通过该域名访问，Telegram 和支付 webhook 地址以及 OAuth 回调地址也以它为基础。 |
+| `APP_CRYPT_KEY` | <Yes /> | — | 用于加密数据库中敏感数据的 Fernet 密钥。使用 `openssl rand -base64 32` 生成。请在服务器之外保存一份，首次启动后切勿更改：否则管理员密码失效，机器人 token、支付网关密钥和 OAuth 密钥无法解密，旧备份在恢复时也无法通过校验。 |
+| `APP_JWT_SECRET` | <Yes /> | — | 用于签名 JWT 的密钥，至少 32 个字符。使用 `openssl rand -base64 48` 生成。不要与 `APP_CRYPT_KEY` 使用相同的值。 |
+| `APP_ORIGINS` | <No /> | — | 允许的 CORS 来源列表，以英文逗号分隔。 |
+| `APP_SECURE_COOKIES` | <No /> | `true` | 会话 cookie 是否要求 HTTPS。仅在通过 HTTP 进行本地开发时设为 `false`。 |
+
+</Section>
+
+<Section title="Remnawave" description="连接面板" icon="Server">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `REMNAWAVE_TOKEN` | <Yes /> | — | Remnawave API token。在面板中创建：Settings → API Tokens。 |
+| `REMNAWAVE_WEBHOOK_SECRET` | <Yes /> | — | 用于验证 Remnawave webhook 的密钥。必须与面板 `.env` 中的 `WEBHOOK_SECRET_HEADER` 一致。 |
+| `REMNAWAVE_HOST` | <No /> | `http://remnawave:3000` | Remnawave API 的主机名、Docker 服务名或完整 URL。未写协议时，域名使用 `https://`，其他情况使用 `http://` 和端口 `3000`。 |
+| `REMNAWAVE_USERNAME_PREFIX` | <No /> | `rs_` | 商店在面板中创建的用户名的前缀：1–16 个字符，可用 `a-z`、`0-9` 和 `_`。多个商店共用一个面板时，请为每个商店设置不同的前缀。商店已有用户后不要再更改。 |
+| `REMNAWAVE_CADDY_TOKEN` | <No /> | — | 通过 Caddy 认证的 token。 |
+| `REMNAWAVE_COOKIE` | <No /> | — | 请求所带的 cookie，格式为 `key=value`。 |
+| `REMNAWAVE_CF_CLIENT_ID` | <No /> | — | Cloudflare Access Client ID。 |
+| `REMNAWAVE_CF_CLIENT_SECRET` | <No /> | — | Cloudflare Access Client Secret。 |
+
+</Section>
+
+<Section title="数据库" description="PostgreSQL 与连接池" icon="Database">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_PASSWORD` | <Yes /> | — | 连接 PostgreSQL 的密码。 |
+| `DATABASE_HOST` | <No /> | `remnashop-db` | 数据库主机。 |
+| `DATABASE_PORT` | <No /> | `5432` | 数据库端口。 |
+| `DATABASE_NAME` | <No /> | `remnashop` | 数据库名称。 |
+| `DATABASE_USER` | <No /> | `remnashop` | 数据库用户。 |
+| `DATABASE_POOL_SIZE` | <No /> | `10` | 连接池大小。 |
+| `DATABASE_MAX_OVERFLOW` | <No /> | `20` | 连接池之外允许的最大额外连接数。 |
+| `DATABASE_MAX_CONNECTIONS` | <No /> | `200` | 由 docker-compose 设置的 PostgreSQL `max_connections`；必须容纳所有进程的连接池。 |
+| `DATABASE_POOL_TIMEOUT` | <No /> | `30` | 等待连接池分配连接的超时时间（秒）。 |
+| `DATABASE_POOL_RECYCLE` | <No /> | `1800` | 连接在连接池中的存活时间（秒）。 |
+| `DATABASE_ECHO` | <No /> | `false` | 在日志中记录 SQL 查询。 |
+| `DATABASE_ECHO_POOL` | <No /> | `false` | 在日志中记录连接池事件。 |
+| `DATABASE_STATEMENT_TIMEOUT_MS` | <No /> | `60000` | PostgreSQL 执行的语句超时（毫秒）。 |
+| `DATABASE_IDLE_IN_TRANSACTION_TIMEOUT_MS` | <No /> | `300000` | PostgreSQL 执行的事务内空闲超时（毫秒）。 |
+| `DATABASE_LOCK_TIMEOUT_MS` | <No /> | `30000` | PostgreSQL 执行的锁等待超时（毫秒）。 |
+| `DATABASE_COMMAND_TIMEOUT_S` | <No /> | `75` | asyncpg 驱动的命令超时（秒）。 |
+| `DATABASE_CONNECT_TIMEOUT_S` | <No /> | `10` | asyncpg 驱动的连接超时（秒）。 |
+
+</Section>
+
+<Section title="Redis" description="缓存与队列" icon="Layers">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `REDIS_HOST` | <No /> | `remnashop-redis` | Redis 主机。 |
+| `REDIS_PORT` | <No /> | `6379` | Redis 端口。 |
+| `REDIS_NAME` | <No /> | `0` | Redis 数据库编号。 |
+| `REDIS_PASSWORD` | <No /> | — | Redis 密码。 |
+
+</Section>
+
+<Section title="API" description="进程与管理后台专用 api" icon="Cpu">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_WORKERS` | <No /> | `1` | api 进程数（`uvicorn --workers`）；每个进程都有自己的数据库连接池。 |
+| `COMPOSE_PROFILES` | <No /> | — | 设为 `admin-api` 时，会额外启动一个仅供管理后台使用的 api（`remnashop-admin-api`）；请将管理后台的域名指向它。 |
+| `ADMIN_API_PORT` | <No /> | `5002` | `remnashop-admin-api` 在 `127.0.0.1` 上的端口。 |
+
+</Section>
+
+<Section title="Worker" description="后台任务" icon="Cog">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `WORKER_PROCESSES` | <No /> | `1` | worker 进程数；每个进程有自己的连接池，最多同时执行 `WORKER_MAX_ASYNC_TASKS` 个任务。 |
+| `WORKER_MAX_ASYNC_TASKS` | <No /> | `25` | worker 同时执行的任务数；应小于连接池大小。 |
+
+</Section>
+
+<Section title="Telegram 机器人" description="连接 Bot API" icon="Bot">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `BOT_API_URL` | <No /> | `https://api.telegram.org` | Bot API 地址：用自建的 `telegram-bot-api` 服务器代替 Telegram 官方服务器。 |
+| `BOT_WEBHOOK_DOMAIN` | <No /> | `APP_DOMAIN` | 中继域名。当 Telegram 服务器无法直接访问 `APP_DOMAIN` 时，机器人启动时会把 webhook 设置到该域名。中继须将请求连同请求头原样转发到本服务器的 `/api/v1/telegram`。不带 HTTP/HTTPS。示例：`relay.example.com`。 |
+
+</Section>
+
+<Section title="用户中心" description="域名与共享密钥" icon="Globe">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `CABINET_DOMAIN` | <No /> | — | 用户中心的域名，不带 HTTP/HTTPS，末尾不带斜杠。示例：`cabinet.example.com`。不部署用户中心时请留空。 |
+| `CABINET_PROXY_SECRET` | <No /> | — | 与用户中心共享的密钥：与用户中心 `.env` 中的 `CABINET_PROXY_SECRET` 相同。部署用户中心时必填。 |
+
+</Section>
+
+<Section title="日志与指标" description="日志记录与 Prometheus" icon="ScrollText">
+
+| 变量 | 必填 | 默认值 | 说明 |
+| --------------------- | :------: | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOG_TO_FILE` | <No /> | `true` | 将日志写入文件。 |
+| `LOG_LEVEL` | <No /> | `INFO` | 日志级别：`DEBUG`、`INFO`、`WARNING`、`ERROR`、`CRITICAL`。 |
+| `LOG_ROTATION` | <No /> | `100MB` | 日志文件的轮转条件。示例：`100MB` 或 `00:00`。 |
+| `LOG_COMPRESSION` | <No /> | `zip` | 归档日志的压缩格式。 |
+| `LOG_RETENTION` | <No /> | `3 days` | 归档日志的保留时间。 |
+| `APP_METRICS_ENABLED` | <No /> | `false` | 在 api 和 worker 进程中启用 Prometheus 指标。 |
+| `APP_METRICS_PORT` | <No /> | `9110` | worker 进程的指标端口（`127.0.0.1`）。 |
+
+<Callout type="warn">
+api 的 `/metrics` 没有身份验证。文档中的[反向代理配置](/zh/docs/reverse-proxy)会对它返回 404；如果自行编写配置，也请在公网域名上屏蔽 `/metrics`。
+</Callout>
+
+</Section>

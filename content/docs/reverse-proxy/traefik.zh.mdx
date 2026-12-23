@@ -1,0 +1,228 @@
+---
+translatedFrom: '267fdc6405f0'
+title: Traefik
+icon: Server
+---
+
+本指南使用 Traefik 作为访问 Remnashop 的反向代理。我们将把域名指向服务器并配置 Traefik，证书由 Traefik 通过 Let’s Encrypt 自动签发。
+
+<Callout type="warn">
+继续之前，您需要一个已注册的域名。
+</Callout>
+
+<Section title="安装方式" description="Remnashop 相对于 Remnawave 面板的运行位置" icon="Split">
+
+<MethodSwitch same="同一台服务器" separate="不同服务器" />
+
+<Method only="same">
+
+Traefik 与 Remnawave 面板运行在同一台服务器上。
+
+<Callout type="error">
+运行 Remnawave 面板和其他组件的服务器上必须已安装并配置好 Traefik。
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+Remnashop 运行在独立的服务器上，旁边没有 Remnawave 面板。Traefik 也安装在这台服务器上。
+
+<Callout type="error">
+这台服务器上不能安装其他反向代理。
+</Callout>
+
+</Method>
+
+</Section>
+
+<Section title="将域名指向服务器" description="Remnashop 域名的 A 记录" icon="Globe">
+
+查看服务器的 IP 地址。最好使用静态 IPv4 地址。
+
+然后将域名指向该地址，例如 `shop.domain.com` → `127.0.0.1`。可以在 DNS 服务商（如 Cloudflare、Google Cloud）或域名注册商（如 Namecheap）处设置。
+
+在 Cloudflare 中，IPv4 使用 A 记录，IPv6 使用 AAAA 记录。登录[您的 Cloudflare 账户](https://dash.cloudflare.com/login)并选择域名。在左侧打开 `DNS`，再打开 `Records`，然后点击 `Create record`。
+
+将 `Type` 设为 `A`，将 `Name` 设为 `@`。
+
+<Callout type="idea">
+如果使用子域名，请在 `Name` 字段中填写它的名称，例如 `shop`。
+</Callout>
+
+在 `IPv4 address` 字段中填写服务器的 IP 地址，然后点击 `Save`。DNS 记录需要一段时间才能生效。
+
+<Callout type="idea">
+黄色云朵（域名经过 Cloudflare 代理）和灰色云朵（不经过代理）的行为不同。如果 Cloudflare 在您所在的地区运行良好，建议通过它代理。
+</Callout>
+
+![Cloudflare DNS 记录](/images/cloudflare-dns.webp)
+
+其他 DNS 服务商的界面有所不同，但步骤相同。
+
+</Section>
+
+<Section title="配置 Traefik" description="静态配置与容器" icon="Settings">
+
+<Method only="same">
+
+如果 Traefik 已配置好，请直接进行下一步：Remnashop 的路由放在单独的文件中。
+
+</Method>
+
+<Method only="separate">
+
+```bash title="创建 docker-compose.yml"
+mkdir -p /opt/remnashop/traefik && cd /opt/remnashop/traefik && nano docker-compose.yml
+```
+
+```yaml title="docker-compose.yml"
+services:
+    traefik:
+        image: traefik:v3
+        container_name: traefik
+        restart: unless-stopped
+        security_opt:
+            - no-new-privileges:true
+        networks:
+            - remnawave-network
+        ports:
+            - '0.0.0.0:80:80'
+            - '0.0.0.0:443:443'
+        environment:
+            - TZ=UTC
+        volumes:
+            - ./traefik.yml:/traefik.yml:ro
+            - ./letsencrypt:/letsencrypt
+            - ./config:/config:ro
+            - ./logs:/var/log/traefik
+networks:
+    remnawave-network:
+        name: remnawave-network
+        driver: bridge
+        external: true
+```
+
+```bash title="创建 traefik.yml"
+cd /opt/remnashop/traefik && nano traefik.yml
+```
+
+<Callout type="warn">
+将 `REPLACE_WITH_YOUR_EMAIL` 替换为您的邮箱地址。
+</Callout>
+
+```yaml title="traefik.yml"
+api:
+  dashboard: true
+entryPoints:
+  http:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: https
+          scheme: https
+  https:
+    address: ":443"
+providers:
+  file:
+    directory: /config
+    watch: true
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: REPLACE_WITH_YOUR_EMAIL
+      storage: /letsencrypt/acme.json
+      httpChallenge:
+        entryPoint: http
+log:
+  level: "INFO"
+  filePath: "/var/log/traefik/traefik.log"
+accessLog:
+  filePath: "/var/log/traefik/access.log"
+```
+
+</Method>
+
+</Section>
+
+<Section title="Remnashop 路由" description="动态配置文件" icon="FileCode">
+
+<Method only="same">
+
+```bash title="创建 remnashop.yml"
+cd /opt/remnawave/traefik/config && nano remnashop.yml
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="创建 remnashop.yml"
+mkdir -p /opt/remnashop/traefik/config && cd /opt/remnashop/traefik/config && nano remnashop.yml
+```
+
+</Method>
+
+<Callout type="warn">
+将 `SHOP_DOMAIN` 替换为 Remnashop 的域名，即 `APP_DOMAIN` 的值。
+</Callout>
+
+```yaml title="remnashop.yml"
+http:
+  routers:
+    remnashop-telegram:
+      rule: "Host(`SHOP_DOMAIN`) && Path(`/api/v1/telegram`)"
+      entrypoints:
+        - https
+      tls:
+        certResolver: letsencrypt
+      service: remnashop-telegram
+    remnashop:
+      rule: "Host(`SHOP_DOMAIN`) && !Path(`/metrics`)"
+      entrypoints:
+        - https
+      tls:
+        certResolver: letsencrypt
+      service: remnashop
+
+  services:
+    remnashop-telegram:
+      loadBalancer:
+        servers:
+          - url: "http://remnashop-telegram:5001"
+    remnashop:
+      loadBalancer:
+        servers:
+          - url: "http://remnashop:5000"
+```
+
+<Callout type="idea">
+Telegram webhook 转发到 `remnashop-telegram` 容器，其余请求转发到 `remnashop`。详见[概览](/zh/docs/reverse-proxy)。
+</Callout>
+
+</Section>
+
+<Section title="启动 Traefik" description="应用配置" icon="Play">
+
+<Method only="same">
+
+Traefik 会监视 `config` 目录并自动读取 `remnashop.yml`，无需重启。
+
+</Method>
+
+<Method only="separate">
+
+```bash title="启动 Traefik"
+cd /opt/remnashop/traefik && docker compose up -d && docker compose logs -f -t
+```
+
+</Method>
+
+</Section>
+
+<Section title="检查" description="通过域名打开管理后台" icon="CircleCheck">
+
+在浏览器中打开 `https://shop.domain.com`，应显示管理后台页面。如果正常，请返回[首次登录](/zh/docs/getting-started/installation#第-8-步首次登录)步骤并创建所有者账户。
+
+</Section>

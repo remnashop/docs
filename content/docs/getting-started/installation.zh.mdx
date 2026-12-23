@@ -1,0 +1,304 @@
+---
+translatedFrom: 'c4c2c956f688'
+title: 安装
+icon: Download
+---
+
+<Callout type="warn">
+开始之前，请先查看[系统要求](/zh/docs/getting-started/requirements)页面。
+</Callout>
+
+<Section title="安装 Docker" description="Docker 与 Docker Compose 插件" icon="Container">
+
+如果尚未安装 Docker，请先安装。
+
+```bash title="使用官方脚本安装 Docker"
+sudo curl -fsSL https://get.docker.com | sh
+```
+
+</Section>
+
+<Section title="安装方式" description="Remnashop 相对于 Remnawave 面板的运行位置" icon="Split">
+
+<MethodSwitch same="同一台服务器" separate="不同服务器" />
+
+<Method only="same">
+
+如果 Remnashop 与 Remnawave 面板运行在同一台服务器上，请选择此方式。Remnashop 通过 Docker 内部网络连接 Remnawave。
+
+</Method>
+
+<Method only="separate">
+
+如果 Remnashop 与 Remnawave 面板运行在不同的服务器上，请选择此方式。Remnashop 通过外部 HTTPS 地址连接 Remnawave。
+
+</Method>
+
+</Section>
+
+<Section title="第 1 步：创建项目目录" description="存放 Remnashop 文件的目录" icon="FolderPlus">
+
+```bash title="创建项目目录"
+mkdir /opt/remnashop && cd /opt/remnashop
+```
+
+</Section>
+
+<Section title="第 2 步：下载所需文件" description="docker-compose.yml 与 .env" icon="Download">
+
+<Method only="same">
+
+```bash title="获取 docker-compose.yml（Remnashop 与面板在同一台服务器）"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.internal.yml
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="获取 docker-compose.yml（Remnashop 与面板在不同服务器）"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.external.yml
+```
+
+</Method>
+
+```bash title="获取 .env 文件"
+curl -o .env https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/.env.example && chmod 600 .env
+```
+
+</Section>
+
+<Section title="第 3 步：生成密钥" description="加密密钥与密码" icon="KeyRound">
+
+运行以下命令生成密钥和密码：
+
+```bash title="生成密钥"
+sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32 | tr -d '\n')|" .env && sed -i "s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')|" .env
+```
+
+```bash title="生成密码"
+sed -i "s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env && sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
+```
+
+<Callout type="warn">
+请将 `APP_CRYPT_KEY` 与数据库备份一起保存在本服务器之外，首次启动后切勿更改。如果密钥丢失或被更改，密码、机器人 token、OAuth 密钥和支付网关凭据都会失效，已有备份也无法再恢复。
+</Callout>
+
+</Section>
+
+<Section title="第 4 步：配置 .env 文件" description="域名、密钥与 Remnawave 连接" icon="FileCog">
+
+<Callout type="idea">
+各变量的详细说明见[环境变量](/zh/docs/getting-started/environment)页面。
+</Callout>
+
+打开 `.env` 文件：
+
+```bash title="编辑 .env 文件"
+cd /opt/remnashop && nano .env
+```
+
+<Method only="same">
+
+```bash title=".env 文件内容"
+# Domain through which Remnashop is publicly accessible. The dashboard is served on it,
+# and webhooks arrive at it (Telegram, payment systems, Remnawave).
+# !!! WARNING: Specify the domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+APP_DOMAIN=change_me
+
+# Encryption key for sensitive data (bot token, OAuth secrets, payment gateway credentials) in the database.
+# !!! CRITICALLY IMPORTANT: Never share this key, and never change it after the first start.
+APP_CRYPT_KEY=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Secret used to sign JWTs. Do not reuse APP_CRYPT_KEY here.
+# !!! CRITICALLY IMPORTANT: Never share this secret.
+APP_JWT_SECRET=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Hostname or Docker service name for connecting to the Remnawave API.
+# Without HTTP/HTTPS and without a trailing slash.
+REMNAWAVE_HOST=remnawave
+
+# API token for authenticating with Remnawave.
+# Created in the panel: Settings → API Tokens.
+REMNAWAVE_TOKEN=change_me
+
+# Secret token for verifying incoming webhooks from Remnawave.
+# In the Remnawave panel, this corresponds to WEBHOOK_SECRET_HEADER (env).
+REMNAWAVE_WEBHOOK_SECRET=change_me
+
+# Database password.
+DATABASE_PASSWORD=change_me # SHOULD ALREADY BE SET IN STEP 3
+```
+
+<Callout type="idea">
+`REMNAWAVE_HOST=remnawave` 使用的是 Remnawave Docker 网络中的容器名。
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+```bash title=".env 文件内容"
+# Domain through which Remnashop is publicly accessible. The dashboard is served on it,
+# and webhooks arrive at it (Telegram, payment systems, Remnawave).
+# !!! WARNING: Specify the domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+APP_DOMAIN=change_me
+
+# Encryption key for sensitive data (bot token, OAuth secrets, payment gateway credentials) in the database.
+# !!! CRITICALLY IMPORTANT: Never share this key, and never change it after the first start.
+APP_CRYPT_KEY=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Secret used to sign JWTs. Do not reuse APP_CRYPT_KEY here.
+# !!! CRITICALLY IMPORTANT: Never share this secret.
+APP_JWT_SECRET=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Remnawave panel domain for connecting over external HTTPS.
+# !!! Specify the domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+REMNAWAVE_HOST=panel.domain.com
+
+# API token for authenticating with Remnawave.
+# Created in the panel: Settings → API Tokens.
+REMNAWAVE_TOKEN=change_me
+
+# Secret token for verifying incoming webhooks from Remnawave.
+# In the Remnawave panel, this corresponds to WEBHOOK_SECRET_HEADER (env).
+REMNAWAVE_WEBHOOK_SECRET=change_me
+
+# Database password.
+DATABASE_PASSWORD=change_me # SHOULD ALREADY BE SET IN STEP 3
+```
+
+<Callout type="idea">
+将 `REMNAWAVE_HOST` 设为 Remnawave 面板的域名。示例：`REMNAWAVE_HOST=panel.domain.com`。
+</Callout>
+
+</Method>
+
+<Callout type="idea">
+`REMNAWAVE_TOKEN` 中填写面板的 API token，可在 Remnawave 面板的 “Settings”（设置） → “API Tokens”（API 令牌） 中创建。
+</Callout>
+
+<Callout type="warn">
+`REMNAWAVE_WEBHOOK_SECRET` 必须与面板 `.env` 中的 `WEBHOOK_SECRET_HEADER` 一致。
+</Callout>
+
+<Callout type="warn">
+如果使用 eGames 的 Remnawave Reverse-Proxy，请添加认证 cookie。示例：`REMNAWAVE_COOKIE=rEmnaprx=aBCDefgh1`。获取 cookie 的方法见[说明](https://wiki.egam.es/ru/troubleshooting/common-issues/#%D1%83%D1%82%D0%B5%D1%80%D1%8F%D0%BD%D0%BD%D1%8B%D0%B9-cookie-%D0%BF%D1%83%D1%82%D0%B8-%D0%BA-%D0%BF%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8)（俄语）。
+</Callout>
+
+</Section>
+
+<Section title="第 5 步：设置从面板到 Remnashop 的 webhook" description="与面板保持用户同步" icon="Webhook">
+
+<Callout type="error">
+这一步至关重要：Remnashop 通过 webhook 获知面板中的用户变更。
+</Callout>
+
+打开 Remnawave 面板的 `.env` 文件：
+
+```bash title="编辑面板的 .env 文件"
+cd /opt/remnawave && nano .env
+```
+
+设置 `WEBHOOK_ENABLED=true`，并让 `WEBHOOK_URL` 指向 Remnashop 的域名（即 `APP_DOMAIN` 的值）：
+
+```bash title="面板 .env 文件内容"
+WEBHOOK_ENABLED=true
+WEBHOOK_URL=https://shop.domain.com/api/v1/remnawave
+```
+
+<Callout type="warn">
+将 `shop.domain.com` 替换为实际域名。
+</Callout>
+
+<Method only="same">
+
+<Callout type="idea">
+也可以用内部地址代替域名：`WEBHOOK_URL=http://remnashop:5000/api/v1/remnawave`。这样 webhook 的送达就不依赖域名、证书和反向代理。
+</Callout>
+
+</Method>
+
+在同一文件中找到 `WEBHOOK_SECRET_HEADER` 变量并复制它的值：
+
+```bash title="面板 .env 文件内容"
+WEBHOOK_SECRET_HEADER=ey1234567890qwertyuiopasdfghjklzxcvbnm
+```
+
+<Callout type="idea">
+`ey1234567890qwertyuiopasdfghjklzxcvbnm` 仅为示例。
+</Callout>
+
+重启 Remnawave 面板容器以应用更改：
+
+```bash title="重启 Remnawave 容器"
+cd /opt/remnawave && docker compose up -d
+```
+
+回到 Remnashop 的 `.env` 文件，将复制的值粘贴到 `REMNAWAVE_WEBHOOK_SECRET`：
+
+```bash title="编辑 Remnashop 的 .env 文件"
+cd /opt/remnashop && nano .env
+```
+
+```bash title="Remnashop .env 文件内容"
+REMNAWAVE_WEBHOOK_SECRET=ey1234567890qwertyuiopasdfghjklzxcvbnm
+```
+
+<Callout type="warn">
+`REMNAWAVE_WEBHOOK_SECRET` 必须与面板 `.env` 文件中的 `WEBHOOK_SECRET_HEADER` 一致。
+</Callout>
+
+</Section>
+
+<Section title="第 6 步：启动 Remnashop" description="Remnashop 的容器" icon="Play">
+
+```bash title="启动容器"
+docker compose up -d && docker compose logs -f -t
+```
+
+<Callout type="idea">
+Remnashop 由多个容器组成：带管理后台的 API、Telegram 机器人、`worker` 和 `scheduler`，以及 PostgreSQL 和 Valkey。机器人是可选的；负载较高时可以增加进程，见[扩展](/zh/docs/getting-started/scaling)。
+</Callout>
+
+</Section>
+
+<Section title="第 7 步：反向代理" description="从外部访问 Remnashop" icon="ShieldCheck">
+
+<Callout type="error" title="Remnashop 需要反向代理才能正常工作">
+不要将服务直接暴露在公网上。
+</Callout>
+
+请配置其中一种反向代理。路由说明见[概览](/zh/docs/reverse-proxy)。
+
+<Cards>
+<Card title="Caddy" href="/zh/docs/reverse-proxy/caddy">
+配置最短，适合从零开始
+</Card>
+<Card title="Nginx" href="/zh/docs/reverse-proxy/nginx">
+配置灵活，适合服务器上已运行 Nginx 的情况
+</Card>
+<Card title="Traefik" href="/zh/docs/reverse-proxy/traefik">
+动态路由，适合服务器上已运行 Traefik 的情况
+</Card>
+</Cards>
+
+</Section>
+
+<Section title="第 8 步：首次登录" description="所有者账户与 Telegram 机器人" icon="LogIn">
+
+反向代理配置完成后，在浏览器中打开 `https://shop.domain.com`（`APP_DOMAIN` 的域名）并创建所有者账户。表单会要求输入设置码（setup code）：在所有者尚未创建时，`api` 每次启动都会把它写入日志。
+
+```bash
+docker compose logs remnashop | grep "Setup code"
+```
+
+[救援 CLI](/zh/docs/getting-started/rescue-cli) 的第 9 项也会显示该设置码。
+
+然后连接 Telegram 机器人：在管理后台打开 “Settings” → “Telegram bot”（Telegram 机器人），粘贴从 [@BotFather](https://t.me/BotFather) 获得的 token，保存后点击 “Restart”（重启）。webhook 密钥会在首次保存时自动生成。
+
+<Callout type="idea">
+所有者账户只能创建一次，之后管理后台的注册即关闭。
+</Callout>
+
+</Section>

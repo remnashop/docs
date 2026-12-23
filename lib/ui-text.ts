@@ -35,6 +35,16 @@ const texts: Record<string, UiText> = {
     outdated: 'Перевод может отставать от английской версии.',
     readEnglish: 'Читать на английском',
   },
+  zh: {
+    documentation: '文档',
+    releases: '版本发布',
+    fullChangelog: '完整更新日志',
+    backgroundOn: '开启背景动画',
+    backgroundOff: '关闭背景动画',
+    untranslated: '本页面仅提供英文版。',
+    outdated: '此翻译可能落后于英文版。',
+    readEnglish: '阅读英文版',
+  },
 };
 
 export function getUiText(lang: string): UiText {

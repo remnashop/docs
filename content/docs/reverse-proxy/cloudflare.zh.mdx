@@ -1,0 +1,138 @@
+---
+translatedFrom: '324683342f1a'
+title: Cloudflare
+icon: Cloud
+---
+
+当 Remnashop 或用户中心的域名经过 Cloudflare 代理（橙色云朵）时，反向代理看到的是 Cloudflare 的地址，而不是客户端的地址。Remnashop 从反向代理获取客户端 IP，因此如果不进行以下配置，所有客户端都会显示为 Cloudflare 的地址：它们会共用请求频率限制，IP 白名单也会失效。
+
+<Callout type="idea">
+使用灰色云朵（DNS only）时不需要此配置。
+</Callout>
+
+<Callout type="warn">
+请为 Remnashop 和用户中心两个域名都进行配置：用户中心会把从反向代理得到的地址传给 Remnashop。
+</Callout>
+
+<Section title="工作原理" description="信任 CF-Connecting-IP 请求头" icon="Route">
+
+Cloudflare 在 `CF-Connecting-IP` 请求头中发送客户端地址。反向代理应从该请求头获取地址，但仅限于来自 Cloudflare 地址的请求：否则任何直接访问服务器的客户端都可以在请求头中填写他人的 IP。
+
+以下配置列出了撰写本文时 Cloudflare 的地址段。最新列表：[IPv4](https://www.cloudflare.com/ips-v4) 和 [IPv6](https://www.cloudflare.com/ips-v6)。
+
+</Section>
+
+<Section title="Caddy" description="trusted_proxies 与 client_ip_headers" icon="Server">
+
+在 Caddyfile 的最上方添加全局选项块：
+
+```text title="Caddyfile"
+{
+	servers {
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+```
+
+<Callout type="warn">
+如果 Caddyfile 中已有全局选项块（文件顶部的 `{ ... }`），请将 `servers` 添加到该块中，不要再创建第二个。
+</Callout>
+
+然后在 Remnashop 和用户中心站点的每个 `reverse_proxy` 中添加 `header_up X-Forwarded-For {client_ip}`：
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001 {
+                        header_up X-Forwarded-For {client_ip}
+                }
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop:5000 {
+                        header_up X-Forwarded-For {client_ip}
+                }
+        }
+}
+https://CABINET_DOMAIN {
+        encode
+        reverse_proxy http://remnashop-cabinet:80 {
+                header_up X-Forwarded-For {client_ip}
+        }
+}
+```
+
+<Callout type="idea">
+如果没有 `header_up`，Caddy 会把 Cloudflare 的地址追加到 `X-Forwarded-For` 末尾，而 Remnashop 读取的正是最后一个地址。
+</Callout>
+
+</Section>
+
+<Section title="Nginx" description="real_ip 模块" icon="Server">
+
+在 `nginx.conf` 顶部的 `upstream` 块旁添加：
+
+```nginx title="nginx.conf"
+# Cloudflare: the client address from CF-Connecting-IP, only from Cloudflare's addresses
+set_real_ip_from 173.245.48.0/20;
+set_real_ip_from 103.21.244.0/22;
+set_real_ip_from 103.22.200.0/22;
+set_real_ip_from 103.31.4.0/22;
+set_real_ip_from 141.101.64.0/18;
+set_real_ip_from 108.162.192.0/18;
+set_real_ip_from 190.93.240.0/20;
+set_real_ip_from 188.114.96.0/20;
+set_real_ip_from 197.234.240.0/22;
+set_real_ip_from 198.41.128.0/17;
+set_real_ip_from 162.158.0.0/15;
+set_real_ip_from 104.16.0.0/13;
+set_real_ip_from 104.24.0.0/14;
+set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
+set_real_ip_from 2400:cb00::/32;
+set_real_ip_from 2606:4700::/32;
+set_real_ip_from 2803:f800::/32;
+set_real_ip_from 2405:b500::/32;
+set_real_ip_from 2405:8100::/32;
+set_real_ip_from 2a06:98c0::/29;
+set_real_ip_from 2c0f:f248::/32;
+real_ip_header CF-Connecting-IP;
+```
+
+其他内容无需更改：Remnashop 和用户中心配置中的 `X-Real-IP $remote_addr` 和 `X-Forwarded-For $proxy_add_x_forwarded_for` 传递的已经是正确的地址。
+
+</Section>
+
+<Section title="Traefik" description="没有内置支持" icon="Server">
+
+<Callout type="warn">
+Traefik 无法从 `CF-Connecting-IP` 获取客户端地址。使用 `forwardedHeaders.trustedIPs` 时，它会保留传入的 `X-Forwarded-For`，但会在末尾追加 Cloudflare 的地址，而 Remnashop 读取的正是最后一个地址。
+</Callout>
+
+如果域名经过 Cloudflare 代理，请使用 Caddy 或 Nginx。另一种办法是使用第三方 Traefik 插件，根据 `CF-Connecting-IP` 改写 `X-Forwarded-For`；这类插件不随 Traefik 提供，我们也没有测试过。
+
+</Section>
+
+<Section title="检查" description="Remnashop 中的客户端地址" icon="CircleCheck">
+
+重启反向代理，并检查 Remnashop 和用户中心看到的地址。可以在 [ifconfig.me](https://ifconfig.me) 等网站查看自己的 IP。
+
+**Remnashop.** 从管理后台打开 API 文档，并在日志中找到 `Docs access granted to IP` 这一行：
+
+```bash title="Remnashop 日志"
+cd /opt/remnashop && docker compose logs remnashop | grep "Docs access"
+```
+
+**用户中心：** 在浏览器中打开用户中心，查看访问日志各行中的第一个地址：
+
+```bash title="用户中心日志"
+cd /opt/remnashop/cabinet && docker compose logs --tail 5
+```
+
+两者都应显示您的 IP，而不是 Cloudflare 地址段中的地址。
+
+</Section>
