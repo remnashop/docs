@@ -198,6 +198,11 @@ html[lang='zh-CN'] #nd-nav [data-search-full] ~ button::after {
   text-align: left;
 }
 
+/* a block's title may be a sentence, its own first letter sets the word order */
+[dir='rtl'] figure.shiki figcaption {
+  unicode-bidi: plaintext;
+}
+
 /* spacing between letters breaks the joined Arabic script */
 [dir='rtl'] * {
   letter-spacing: normal !important;
