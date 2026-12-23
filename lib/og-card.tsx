@@ -133,3 +133,8 @@ export function OgCard({
 }
 
 export const ogSize = { width: WIDTH, height: HEIGHT };
+
+// Satori can't shape Arabic script, and a Chinese font weighs megabytes: those images are in English.
+export function ogLanguage(lang: string) {
+  return lang === 'ru' ? 'ru' : 'en';
+}
