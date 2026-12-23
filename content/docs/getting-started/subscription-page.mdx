@@ -101,9 +101,9 @@ Everything else goes in a `remnashop.json` file. Every key is optional:
 
 | Key | What it does |
 | --- | ------------ |
-| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes through the cabinet the shop's look (name, logo, accent colour and shader from “Settings” → “Appearance” → “Web cabinet”) and its contacts: the bot and the support link. Customers see only the cabinet's public address, never the dashboard's. |
+| `cabinetUrl` | The web cabinet's address. Adds a cabinet button, and the page takes through the cabinet the shop's look (name, logo, accent colour and shader from “Settings” → “Appearance” → “Web cabinet”) and its support link. Customers see only the cabinet's public address, never the dashboard's. |
 | `renewUrl` | The renew button on an expired or limited subscription. Without it, the cabinet's purchase page (`cabinetUrl` + `/purchase`); without a cabinet, the bot. |
-| `botUrl` | The bot button under the subscription. Without it, the shop's bot. |
+| `botUrl` | The bot link: in the header when `cabinetUrl` isn't set, otherwise under the main buttons. Without it, no bot is shown. |
 | `supportUrl` | The support button in the header. Without it, the shop's support link, then the panel config's. |
 | `appearance` | The same look fields set by hand; each one set here wins over the cabinet's. Logos are tried in order — yours, the cabinet's, the panel config's — until one loads. An invalid colour, link or flag is ignored. |
 
