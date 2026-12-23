@@ -27,8 +27,10 @@ The command starts a one-off container next to the running ones and removes it o
 | 5 | Migrate data from the old version | The old-version database (any 0.x) wasn't migrated automatically or the migration stopped with an error — runs it by hand. See [updating](/docs/getting-started/updating#moving-from-0x-to-10). |
 | 6 | Roll back the migration | Drops the new schema and brings the old-version data back from the `legacy` schema — for going back to that version. |
 | 7 | Delete old-version data | Permanently deletes the `legacy` schema with the old-version data once 1.0 is verified. |
+| 8 | Switch off custom colors and CSS | Custom CSS or interface colors broke the dashboard or the web cabinet. Turns off the advanced appearance settings of both; the colors and CSS stay saved. |
+| 9 | Show the setup code | Shows the setup code needed to create the owner account. |
 
-Items 1–4 are recorded in the audit log.
+Items 1–4 and 8 are recorded in the audit log.
 
 </Section>
 
