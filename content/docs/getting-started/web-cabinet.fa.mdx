@@ -124,7 +124,7 @@ CABINET_DOMAIN=cabinet.domain.com
 CABINET_PROXY_SECRET=change_me
 ```
 
-برای اعمال تغییرات، Remnashop را دوباره راه‌اندازی کنید:
+برای اعمال تغییرات، ‏Remnashop را دوباره راه‌اندازی کنید:
 
 ```bash title="راه‌اندازی دوبارهٔ Remnashop"
 cd /opt/remnashop && docker compose up -d
@@ -170,7 +170,7 @@ https://CABINET_DOMAIN {
 به‌جای `CABINET_DOMAIN` دامنهٔ ناحیهٔ کاربری یعنی مقدار `CABINET_DOMAIN` در `.env` مربوط به Remnashop را بنویسید.
 </Callout>
 
-برای Nginx، گواهی دامنهٔ ناحیهٔ کاربری را با همان دستور دامنهٔ Remnashop در صفحهٔ [Nginx](/fa/docs/reverse-proxy/nginx) بگیرید؛ به‌جای `SHOP_DOMAIN` بنویسید `CABINET_DOMAIN` و در نام فایل‌ها به‌جای `shopdomain_` بنویسید `cabinetdomain_`. هر دو فایل را مانند فایل‌های دامنهٔ Remnashop در `docker-compose.yml` مربوط به Nginx وصل کنید و این بخش را به `nginx.conf` اضافه کنید:
+برای Nginx، گواهی دامنهٔ ناحیهٔ کاربری را با همان دستور دامنهٔ Remnashop در صفحهٔ [Nginx](/fa/docs/reverse-proxy/nginx) بگیرید؛ به‌جای `SHOP_DOMAIN` بنویسید `CABINET_DOMAIN` و در نام فایل‌ها به‌جای `shopdomain_` بنویسید `cabinetdomain_`. هر دو فایل را مانند فایل‌های دامنهٔ Remnashop در `docker-compose.yml` مربوط به Nginx mount کنید و این بخش را به `nginx.conf` اضافه کنید:
 
 ```nginx title="nginx.conf"
 upstream remnashop-cabinet {
@@ -220,7 +220,7 @@ http:
 ```
 
 <Callout type="warn">
-اگر دامنهٔ ناحیهٔ کاربری از Cloudflare می‌گذرد (ابر نارنجی)، صفحهٔ [Cloudflare](/fa/docs/reverse-proxy/cloudflare) را هم انجام دهید؛ در غیر این صورت همهٔ مشتریان با نشانی Cloudflare دیده می‌شوند و محدودیت تعداد درخواست میانشان مشترک می‌شود.
+اگر دامنهٔ ناحیهٔ کاربری از Cloudflare می‌گذرد (ابر نارنجی)، صفحهٔ [Cloudflare](/fa/docs/reverse-proxy/cloudflare) را هم انجام دهید؛ در غیر این صورت همهٔ کلاینت‌ها با نشانی Cloudflare دیده می‌شوند و محدودیت تعداد درخواست میانشان مشترک می‌شود.
 </Callout>
 
 <Method only="separate">
@@ -245,22 +245,22 @@ http:
 
 </Section>
 
-<Section title="گام ۷: روش‌های ورود" description="Telegram، Google، Yandex و ایمیل" icon="LogIn">
+<Section title="گام ۷: روش‌های ورود" description="Telegram، ‏Google، ‏Yandex و ایمیل" icon="LogIn">
 
-روش‌های ورود مشتری در داشبورد روشن می‌شوند: “Settings” (تنظیمات) ← “Web cabinet” (ناحیهٔ کاربری)، کارت “Cabinet sign-in” (ورود به ناحیهٔ کاربری). هر روش راهنمای خود را دارد؛ نشانی‌هایی که باید نزد هر سرویس ثبت کنید در زیر آمده است.
+روش‌های ورود مشتری در داشبورد روشن می‌شوند: “Settings” (تنظیمات) ‏←‏ “Web cabinet” (ناحیهٔ کاربری)، کارت “Cabinet sign-in” (ورود به ناحیهٔ کاربری). هر روش راهنمای خود را دارد؛ نشانی‌هایی که باید نزد هر سرویس ثبت کنید در زیر آمده است.
 
 | روش | محل ثبت | نشانی |
 | ---------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
-| Telegram OAuth | ‎@BotFather → ربات → Login Widget: Add a Redirect URI | `https://cabinet.domain.com/login/callback/telegram` |
-|  | ‎@BotFather → ربات → Login Widget: Add a Trusted Origin | `https://cabinet.domain.com` |
+| Telegram OAuth | ‎@BotFather ‏←‏ ربات ‏←‏ Login Widget: Add a Redirect URI | `https://cabinet.domain.com/login/callback/telegram` |
+|  | ‎@BotFather ‏←‏ ربات ‏←‏ Login Widget: Add a Trusted Origin | `https://cabinet.domain.com` |
 | Google | Google Cloud Console → Authorized redirect URIs | `https://cabinet.domain.com/login/callback/google` |
 | Yandex | Yandex OAuth → Redirect URI | `https://cabinet.domain.com/login/callback/yandex` |
 
 <Callout type="idea">
-ورود با ربات تلگرام به OAuth نیاز ندارد و فقط توکن ربات در “Settings” ← “Telegram bot” (ربات تلگرام) کافی است. برای ورود با کد ایمیل، ایمیل را در همان زبانه و در کارت “Mail server” (سرور ایمیل) تنظیم کنید.
+ورود با ربات تلگرام به OAuth نیاز ندارد و فقط توکن ربات در “Settings” ‏←‏ “Telegram bot” (ربات تلگرام) کافی است. برای ورود با کد ایمیل، ایمیل را در همان زبانه و در کارت “Mail server” (سرور ایمیل) تنظیم کنید.
 </Callout>
 
-**Mini App.** برای باز شدن ناحیهٔ کاربری درون تلگرام، در ‎@BotFather ربات را انتخاب کنید ← Mini Apps، گزینهٔ Main App را روشن کنید و نشانی `https://cabinet.domain.com` را بنویسید. همین نشانی را می‌توانید در Menu Button هم بگذارید تا ناحیهٔ کاربری از دکمهٔ منوی گفت‌وگوی ربات باز شود. درون تلگرام مشتری خودکار وارد می‌شود.
+**Mini App.** برای باز شدن ناحیهٔ کاربری درون تلگرام، در ‎@BotFather ربات را انتخاب کنید ‏←‏ Mini Apps، گزینهٔ Main App را روشن کنید و نشانی `https://cabinet.domain.com` را بنویسید. همین نشانی را می‌توانید در Menu Button هم بگذارید تا ناحیهٔ کاربری از دکمهٔ منوی گفت‌وگوی ربات باز شود. درون تلگرام مشتری خودکار وارد می‌شود.
 
 <Callout type="warn">
 به‌جای `cabinet.domain.com` دامنهٔ ناحیهٔ کاربری خود را بنویسید.
@@ -270,10 +270,10 @@ http:
 
 <Section title="گام ۸: راهنمای اتصال" description="یک راهنما برای ناحیهٔ کاربری و صفحهٔ اشتراک" icon="BookOpen">
 
-راهنمای اتصال در داشبورد ویرایش می‌شود: “Settings” ← “Web cabinet”، کارت “Connect guide” (راهنمای اتصال). صفحهٔ اشتراک Remnawave هم همین راهنما را نشان می‌دهد: هنگام ذخیره، Remnashop برنامه‌ها را در پیکربندی متصل صفحهٔ اشتراک در پنل Remnawave می‌نویسد.
+راهنمای اتصال در داشبورد ویرایش می‌شود: “Settings” ‏←‏ “Web cabinet”، کارت “Connect guide” (راهنمای اتصال). صفحهٔ اشتراک Remnawave هم همین راهنما را نشان می‌دهد: هنگام ذخیره، ‏Remnashop برنامه‌ها را در پیکربندی متصل صفحهٔ اشتراک در پنل Remnawave می‌نویسد.
 
 * **راهنمای اصلی** به پیکربندی `Default` متصل است و به مشتریانی نشان داده می‌شود که اسکواد خارجی‌شان راهنمای جداگانه‌ای ندارد.
-* **راهنماهای دیگر** — منوی “⋯” کارت: “Create” (ساختن) (پیکربندی تازه در پنل) یا “Link to a panel config” (اتصال به پیکربندی پنل) (محتوای پیکربندی موجود یک بار کپی می‌شود). هر مشتری راهنمای اسکواد خارجی خود را می‌بیند: در پنل Remnawave برای اسکواد خارجی، پیکربندی صفحهٔ اشتراک را انتخاب کنید و اسکواد خارجی را در پلن تعیین کنید.
+* **راهنماهای دیگر** — منوی “⋯” کارت: “Create” (ساختن، پیکربندی تازه در پنل) یا “Link to a panel config” (اتصال به پیکربندی پنل، محتوای پیکربندی موجود یک بار کپی می‌شود). هر مشتری راهنمای اسکواد خارجی خود را می‌بیند: در پنل Remnawave برای اسکواد خارجی، پیکربندی صفحهٔ اشتراک را انتخاب کنید و اسکواد خارجی را در پلن تعیین کنید.
 * مرجع اصلی Remnashop است: برنامه‌هایی که مستقیم در پنل Remnawave ویرایش شوند، با ذخیرهٔ بعدی در Remnashop بازنویسی می‌شوند. اگر پیکربندی در پنل تغییر کرده باشد، کارت هشدار می‌دهد.
 
 <Callout type="warn">

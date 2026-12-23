@@ -4,7 +4,7 @@ title: Cloudflare
 icon: Cloud
 ---
 
-وقتی دامنه‌های Remnashop یا ناحیهٔ کاربری از Cloudflare می‌گذرند (ابر نارنجی)، پروکسی معکوس به‌جای نشانی مشتری نشانی Cloudflare را می‌بیند. Remnashop نشانی IP مشتری را از پروکسی معکوس می‌گیرد؛ پس بدون تنظیم زیر همهٔ مشتریان با نشانی Cloudflare دیده می‌شوند: محدودیت تعداد درخواست میانشان مشترک می‌شود و فهرست IPهای مجاز از کار می‌افتد.
+وقتی دامنه‌های Remnashop یا ناحیهٔ کاربری از Cloudflare می‌گذرند (ابر نارنجی)، پروکسی معکوس به‌جای نشانی کلاینت نشانی Cloudflare را می‌بیند. Remnashop نشانی IP کلاینت را از پروکسی معکوس می‌گیرد؛ پس بدون تنظیم زیر همهٔ کلاینت‌ها با نشانی Cloudflare دیده می‌شوند: محدودیت تعداد درخواست میانشان مشترک می‌شود و فهرست IPهای مجاز از کار می‌افتد.
 
 <Callout type="idea">
 با ابر خاکستری (DNS only) به این کار نیازی نیست.
@@ -16,7 +16,7 @@ icon: Cloud
 
 <Section title="شیوهٔ کار" description="اعتماد به هدر CF-Connecting-IP" icon="Route">
 
-Cloudflare نشانی مشتری را در هدر `CF-Connecting-IP` می‌فرستد. پروکسی معکوس باید نشانی را از این هدر بگیرد، اما فقط برای درخواست‌هایی که از نشانی‌های Cloudflare می‌آیند: در غیر این صورت هر کسی که مستقیم به سرور وصل شود می‌تواند IP شخص دیگری را در هدر بگذارد.
+Cloudflare نشانی کلاینت را در هدر `CF-Connecting-IP` می‌فرستد. پروکسی معکوس باید نشانی را از این هدر بگیرد، اما فقط برای درخواست‌هایی که از نشانی‌های Cloudflare می‌آیند: در غیر این صورت هر کسی که مستقیم به سرور وصل شود می‌تواند IP شخص دیگری را در هدر بگذارد.
 
 پیکربندی‌های زیر محدوده‌های Cloudflare در زمان نوشتن این راهنما را دارند. فهرست‌های به‌روز: [IPv4](https://www.cloudflare.com/ips-v4) و [IPv6](https://www.cloudflare.com/ips-v6).
 
@@ -110,14 +110,14 @@ real_ip_header CF-Connecting-IP;
 <Section title="Traefik" description="پشتیبانی داخلی ندارد" icon="Server">
 
 <Callout type="warn">
-Traefik نمی‌تواند نشانی مشتری را از `CF-Connecting-IP` بگیرد. با `forwardedHeaders.trustedIPs` مقدار ورودی `X-Forwarded-For` را نگه می‌دارد، اما نشانی Cloudflare را به انتهای آن اضافه می‌کند و Remnashop دقیقاً آخرین نشانی را می‌خواند.
+Traefik نمی‌تواند نشانی کلاینت را از `CF-Connecting-IP` بگیرد. با `forwardedHeaders.trustedIPs` مقدار ورودی `X-Forwarded-For` را نگه می‌دارد، اما نشانی Cloudflare را به انتهای آن اضافه می‌کند و Remnashop دقیقاً آخرین نشانی را می‌خواند.
 </Callout>
 
 اگر دامنه‌های شما از Cloudflare می‌گذرند، از Caddy یا Nginx استفاده کنید. راه دیگر، افزونه‌ای شخص ثالث برای Traefik است که `X-Forwarded-For` را از روی `CF-Connecting-IP` بازنویسی می‌کند؛ چنین افزونه‌هایی همراه Traefik نیستند و ما آن‌ها را آزمایش نکرده‌ایم.
 
 </Section>
 
-<Section title="بررسی" description="نشانی مشتری در Remnashop" icon="CircleCheck">
+<Section title="بررسی" description="نشانی کلاینت در Remnashop" icon="CircleCheck">
 
 پروکسی معکوس را دوباره راه‌اندازی کنید و ببینید Remnashop و ناحیهٔ کاربری چه نشانی‌ای می‌بینند. IP خود را می‌توانید برای نمونه در [ifconfig.me](https://ifconfig.me) ببینید.
 

@@ -44,7 +44,7 @@ Remnashop روی سرور جداگانه و بدون پنل Remnawave اجرا �
 
 نشانی IP سرور خود را ببینید. نشانی ثابت IPv4 بهترین انتخاب است.
 
-اکنون دامنهٔ خود را به این نشانی اشاره دهید، برای نمونه `shop.domain.com` → `127.0.0.1`. این کار را در سرویس DNS (مانند Cloudflare یا Google Cloud) یا نزد ثبت‌کنندهٔ دامنه (مانند Namecheap) انجام دهید.
+اکنون دامنهٔ خود را به این نشانی اشاره دهید، برای نمونه `shop.domain.com` ‏←‏ `127.0.0.1`. این کار را در سرویس DNS (مانند Cloudflare یا Google Cloud) یا نزد ثبت‌کنندهٔ دامنه (مانند Namecheap) انجام دهید.
 
 در Cloudflare برای IPv4 رکورد A و برای IPv6 رکورد AAAA اضافه می‌کنید. وارد [حساب Cloudflare خود](https://dash.cloudflare.com/login) شوید و دامنه را انتخاب کنید. در ستون چپ `DNS` و سپس `Records` را باز کنید و `Create record` را بزنید.
 
@@ -376,7 +376,7 @@ server {
 
 <Method only="same">
 
-فایل‌های گواهی تازه را در `docker-compose.yml` مربوط به Nginx وصل کنید:
+فایل‌های گواهی تازه را در `docker-compose.yml` مربوط به Nginx mount کنید:
 
 ```bash title="ویرایش docker-compose.yml"
 cd /opt/remnawave/nginx && nano docker-compose.yml
