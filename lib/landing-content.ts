@@ -219,7 +219,93 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop
   },
 };
 
-const landings: Record<string, Landing> = { en, ru };
+const fa: Landing = {
+  hero: {
+    note: 'رایگان · متن‌باز · MIT',
+    title: 'پلتفرم آمادهٔ فروش اشتراک VPN',
+    subtitle: 'پرداخت بگیرید، دسترسی VPN بدهید و مشتریان را خودکار مدیریت کنید. ربات تلگرام و ناحیهٔ کاربری برای مشتریان، داشبورد برای شما.',
+    primaryCta: 'مستندات',
+    githubCta: 'GitHub',
+    telegramCta: 'تلگرام',
+  },
+  featuresHeading: 'هر آنچه برای فروش اشتراک لازم است',
+  featuresMore: 'همهٔ امکانات',
+  features: [
+    {
+      icon: 'ChartColumn',
+      title: 'تحلیل و پایش',
+      description: 'گزارش‌هایی با گروه‌بندی مشتریان و مقایسهٔ بازه‌ها. شاخص‌های کلیدی، وضعیت نودها و بار سرور.',
+    },
+    {
+      icon: 'CreditCard',
+      title: '26 درگاه پرداخت',
+      description: 'Telegram Stars، ‏YooKassa، ‏CryptoPay، ‏Cryptomus، ‏Heleket، ‏Valutix و دیگر درگاه‌ها. قیمت‌گذاری انعطاف‌پذیر.',
+    },
+    {
+      icon: 'Network',
+      title: 'یکپارچه با Remnawave',
+      description: 'همگام‌سازی دوطرفه با پنل. اعطا، تمدید، مدیریت دستگاه‌ها و صفر کردن ترافیک از داخل داشبورد.',
+    },
+    {
+      icon: 'Package',
+      title: 'پلن‌ها و دورهٔ آزمایشی',
+      description: 'پلن‌هایی با محدودیت ترافیک و دستگاه، هر مدت دلخواه و اسکواد. دورهٔ آزمایشی رایگان یا پولی.',
+    },
+    {
+      icon: 'Ticket',
+      title: 'تخفیف و کد هدیه',
+      description: 'تخفیف شخصی، تخفیف یک‌بارهٔ خرید و سطح‌های وفاداری. کد برای روز، ترافیک، دستگاه، اشتراک یا تخفیف.',
+    },
+    {
+      icon: 'Share2',
+      title: 'معرفی و تبلیغات',
+      description: 'برنامهٔ سه‌سطحی با روز هدیه یا امتیاز و پاداش برای دعوت‌شده. لینک‌های تبلیغاتی همراه با آمار.',
+    },
+    {
+      icon: 'Megaphone',
+      title: 'پیام همگانی و اعلان',
+      description: 'پیام به گروه‌های انتخابی با رسانه و دکمه. اعلان مدیران در داشبورد، با وب‌پوش و در تلگرام.',
+    },
+    {
+      icon: 'MessagesSquare',
+      title: 'ویرایشگر ربات',
+      description: 'ویرایشگر بصری پیام‌ها و دکمه‌های ربات با متغیرها و ایموجی پریمیوم.',
+    },
+    {
+      icon: 'ShieldCheck',
+      title: 'دسترسی و امنیت',
+      description: 'سه حالت دسترسی، قوانین و شرط عضویت در کانال، فهرست سیاه. ورود با OAuth.',
+    },
+    {
+      icon: 'Palette',
+      title: 'برند خودتان',
+      description: 'نام، لوگو، فاوآیکون و رنگ اصلی. شیدر پس‌زمینه هماهنگ با سبک شما.',
+    },
+    {
+      icon: 'KeyRound',
+      title: 'توکن‌های API',
+      description: 'سرویس‌های خود را از طریق API وصل کنید: توکن با مجوزها و مدت اعتبار دلخواه.',
+    },
+    {
+      icon: 'MonitorSmartphone',
+      title: 'ناحیهٔ کاربری',
+      description: 'خرید و تمدید اشتراک، مدیریت دستگاه‌ها و مشاهدهٔ پرداخت‌ها. در مرورگر یا به‌صورت Mini App تلگرام.',
+    },
+  ],
+  quickStart: {
+    title: 'شروع سریع',
+    description: 'سه گام تا راه‌اندازی روی سرور شما.',
+    docsCta: 'راهنمای کامل نصب',
+    // the commands are the same in every language
+    steps: [
+      { title: 'دریافت پیکربندی', code: en.quickStart.steps[0].code },
+      { title: 'تکمیل ‎.env', hint: 'سپس دامنه و دسترسی به پنل Remnawave یعنی توکن API و کلید محرمانهٔ وب‌هوک را تنظیم کنید. APP_CRYPT_KEY را در جای امنی نگه دارید: پس از نخستین اجرا نباید تغییر کند.', code: en.quickStart.steps[1].code },
+      { title: 'اجرا', hint: 'سپس دامنهٔ خود را در مرورگر باز کنید و حساب مالک را بسازید.', code: en.quickStart.steps[2].code },
+    ],
+  },
+};
+
+const landings: Record<string, Landing> = { en, ru, fa };
 
 export function getLanding(lang: string) {
   return landings[lang] ?? en;

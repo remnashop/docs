@@ -1,0 +1,155 @@
+---
+translatedFrom: 'c50d56389799'
+title: مقیاس‌پذیری
+icon: Gauge
+---
+
+<Section title="پردازش‌ها" description="Remnashop از چه بخش‌هایی ساخته شده است" icon="Boxes">
+
+Remnashop در چند کانتینر اجرا می‌شود. هر پردازش Python از یک هستهٔ CPU استفاده می‌کند؛ پس هستهٔ بیشتر فقط وقتی کمک می‌کند که پردازش‌های بیشتری اجرا کنید.
+
+| کانتینر | وظیفه | حافظه | الزامی |
+| --------------------- | -------------------------------------------------------------------- | -------------- | -------------- |
+| `remnashop` | API، داشبورد، وب‌هوک‌های پنل Remnawave و درگاه‌های پرداخت | 220 تا 450 مگابایت | بله |
+| `remnashop-worker` | کارهای پس‌زمینه: رویدادها، اعلان‌ها، پیام‌های همگانی، همگام‌سازی | حدود 180 مگابایت برای هر پردازش | بله |
+| `remnashop-scheduler` | کارهای زمان‌بندی‌شده را آغاز می‌کند | حدود 140 مگابایت | بله، دقیقاً یک نمونه |
+| `remnashop-telegram` | ربات تلگرام | 340 تا 390 مگابایت | خیر |
+| `remnashop-admin-api` | یک api جداگانه فقط برای داشبورد | 220 تا 390 مگابایت | خیر، به‌طور پیش‌فرض خاموش |
+
+</Section>
+
+<Section title="چه چیزی را گسترش دهیم" description="بر اساس نشانه" icon="Activity">
+
+| نشانه | چه باید کرد |
+| ------- | ---------- |
+| داشبورد و ناحیهٔ کاربری پس از چند ثانیه پاسخ می‌دهند و CPU کانتینر `remnashop` نزدیک 100% است | مقدار `APP_WORKERS` را بالا ببرید یا api جداگانهٔ داشبورد را روشن کنید |
+| اعلان‌ها و پیام‌های همگانی دیر می‌رسند و CPU کانتینر `remnashop-worker` نزدیک 100% است | مقدار `WORKER_PROCESSES` را بالا ببرید |
+| ربات دیر پاسخ می‌دهد و در لاگ `remnashop-telegram` پاسخ‌های 503 دیده می‌شود | گلوگاه ربات CPU است: هستهٔ آن را با api و `worker` مشترک نکنید و مطمئن شوید `LOG_LEVEL=INFO` است |
+| خطای `connection pool exhausted` یا پایان مهلت مخزن اتصال در لاگ‌ها | تعداد اتصال‌های پایگاه داده را دوباره حساب کنید (پایین‌تر) و `DATABASE_MAX_CONNECTIONS` را بالا ببرید |
+
+از راه ارزان‌تر شروع کنید: نخست پردازش‌های بیشتر روی همان سرور، سپس api جداگانهٔ داشبورد و بعد سروری با 4 تا 8 هسته و PostgreSQL بیرونی.
+
+</Section>
+
+<Section title="پردازش‌های بیشتر" description="APP_WORKERS و WORKER_PROCESSES" icon="Cpu">
+
+تعداد پردازش‌ها را در فایل `.env` در Remnashop تنظیم کنید؛ تقریباً یک هسته برای هر پردازش:
+
+```bash title="محتوای ‎.env"
+# api processes (uvicorn --workers)
+APP_WORKERS=2
+
+# worker processes; each runs up to WORKER_MAX_ASYNC_TASKS tasks at once
+WORKER_PROCESSES=2
+```
+
+```bash title="اعمال تغییرات"
+cd /opt/remnashop && docker compose up -d
+```
+
+<Callout type="idea">
+مقدار `APP_WORKERS` اگر `remnashop-admin-api` روشن باشد برای آن هم اعمال می‌شود. `scheduler` همیشه یکی است: چند نمونه از آن کارهای زمان‌بندی‌شده را دو بار اجرا می‌کند.
+</Callout>
+
+</Section>
+
+<Section title="اتصال‌های پایگاه داده" description="DATABASE_MAX_CONNECTIONS" icon="Database">
+
+هر پردازش تا `DATABASE_POOL_SIZE + DATABASE_MAX_OVERFLOW` اتصال باز می‌کند که به‌طور پیش‌فرض ⁦10 + 20 = 30⁩ است. مجموع آن‌ها، به‌علاوهٔ مقداری ذخیره برای مهاجرت‌ها، پشتیبان‌گیری و ابزار نجات CLI، باید در `DATABASE_MAX_CONNECTIONS` (پیش‌فرض 200) جا شود:
+
+```text title="محاسبه"
+30 × (APP_WORKERS            # api
+    + APP_WORKERS            # admin-api, if enabled
+    + 1                      # telegram, if running
+    + WORKER_PROCESSES       # worker
+    + 1)                     # scheduler
+  + ~10 headroom  ≤  DATABASE_MAX_CONNECTIONS
+```
+
+برای نمونه، `APP_WORKERS=2` همراه با admin-api روشن و `WORKER_PROCESSES=2` برابر است با ⁦30 × 8 + 10 = 250⁩؛ مقدار `DATABASE_MAX_CONNECTIONS` را به 260 برسانید یا مخزن‌ها را کوچک‌تر کنید.
+
+<Callout type="warn">
+`DATABASE_MAX_CONNECTIONS` روی پایگاه دادهٔ بیرونی اثری ندارد: محدودیت اتصال را مالک آن پایگاه تعیین می‌کند.
+</Callout>
+
+</Section>
+
+<Section title="api جداگانهٔ داشبورد" description="COMPOSE_PROFILES=admin-api" icon="Split">
+
+یک کانتینر api دوم از همان ایمیج فقط به داشبورد سرویس می‌دهد. وقتی ناحیهٔ کاربری، ربات یا وب‌هوک‌ها api اصلی را زیر بار می‌برند، داشبورد همچنان پاسخ می‌دهد. فروشگاه کوچک به آن نیازی ندارد.
+
+آن را در فایل `.env` در Remnashop روشن و سرویس را دوباره راه‌اندازی کنید:
+
+```bash title="محتوای ‎.env"
+COMPOSE_PROFILES=admin-api
+```
+
+```bash title="اجرا"
+cd /opt/remnashop && docker compose up -d
+```
+
+سپس در پروکسی معکوس، همه چیز جز وب‌هوک‌ها را به `remnashop-admin-api` بفرستید. وب‌هوک‌های پنل Remnawave و درگاه‌های پرداخت روی `remnashop` و وب‌هوک تلگرام روی `remnashop-telegram` می‌مانند. برای Caddy:
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001
+        }
+        handle /api/v1/remnawave {
+                reverse_proxy http://remnashop:5000
+        }
+        handle /api/v1/payments/* {
+                reverse_proxy http://remnashop:5000
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop-admin-api:5000
+        }
+}
+```
+
+<Callout type="idea">
+اگر پروکسی شما در Docker اجرا نمی‌شود، از `127.0.0.1:5002` استفاده کنید (پورت با `ADMIN_API_PORT` تنظیم می‌شود). برای Nginx و Traefik همین مسیرها را بر اساس [پیکربندی‌های آماده](/fa/docs/reverse-proxy) اضافه کنید.
+</Callout>
+
+<Callout type="warn">
+ناحیهٔ کاربری روی همان سرور، مستقیم از شبکهٔ Docker به `remnashop` وصل می‌شود و api داشبورد را زیر بار نمی‌برد. ناحیهٔ کاربری روی سرور جدا از دامنهٔ Remnashop می‌گذرد و همراه با داشبورد به `remnashop-admin-api` می‌رسد.
+</Callout>
+
+</Section>
+
+<Section title="بدون ربات تلگرام" description="فقط ناحیهٔ کاربری" icon="BotOff">
+
+اگر مشتریان فقط از ناحیهٔ کاربری استفاده می‌کنند، می‌توانید کانتینر `remnashop-telegram` را اجرا نکنید: هیچ کانتینر دیگری به آن وابسته نیست و 340 تا 390 مگابایت حافظه آزاد می‌شود.
+
+کنار `docker-compose.yml` فایل `docker-compose.override.yml` را بسازید. Docker Compose خودش آن را می‌خواند و به‌روزرسانی Remnashop آن را بازنویسی نمی‌کند:
+
+```yaml title="docker-compose.override.yml"
+services:
+  remnashop-telegram:
+    profiles: ["bot"]
+```
+
+```bash title="متوقف کردن ربات"
+cd /opt/remnashop && docker compose rm -sf remnashop-telegram && docker compose up -d
+```
+
+برای بازگرداندن ربات، `docker-compose.override.yml` را حذف و `docker compose up -d` را اجرا کنید.
+
+بدون کانتینر ربات این موارد کار نمی‌کنند:
+
+* خود ربات و دکمهٔ Mini App آن؛
+* ورود به ناحیهٔ کاربری با تأیید در ربات.
+
+ورود به ناحیهٔ کاربری با Telegram OAuth، Google، Yandex و کد ایمیل مانند همیشه کار می‌کند.
+
+تا وقتی توکن ربات تنظیم نشده، اعلان‌های مشتریان با ایمیل (و برای کسانی که اعلان‌ها را در ناحیهٔ کاربری روشن کرده‌اند با وب‌پوش) و اعلان‌های مدیران در داشبورد و با وب‌پوش فرستاده می‌شوند.
+
+<Callout type="warn">
+تا وقتی ربات خاموش است، توکن آن را در داشبورد وارد نکنید: بدون کانتینر در حال اجرا وب‌هوک تنظیم نمی‌شود و در بخش “Needs attention” (نیازمند توجه) هشدار “Telegram bot webhook is not working” (وب‌هوک ربات تلگرام کار نمی‌کند) ظاهر می‌شود. کارت پردازش‌ها در صفحهٔ نمای کلی، `telegram` را متوقف نشان می‌دهد؛ این طبیعی است.
+</Callout>
+
+</Section>

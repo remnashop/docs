@@ -1,0 +1,55 @@
+---
+translatedFrom: '97580bcabaf4'
+title: پیش‌نیازها
+icon: ListChecks
+---
+
+<Section title="سازگاری نسخه‌ها" description="نسخه‌های Remnawave، ناحیهٔ کاربری و صفحهٔ اشتراک برای هر نسخهٔ Remnashop" icon="Network">
+
+| Remnashop | Remnawave | ناحیهٔ کاربری | صفحهٔ اشتراک |
+| ----------------- | ----------------- | ----------- | ----------------- |
+| `1.3.x` | `3.x.x` | `1.3.x` | `1.1.x` |
+| `1.2.x` | `3.x.x` | `1.2.x` | `1.0.x` |
+| `1.1.x` | `3.x.x` | `1.1.x` | `1.0.x` |
+| `1.0.x` | `3.x.x` | `1.0.x` | `1.0.x` |
+| `0.7.4` – `0.8.2` | `2.7.x` | — | — |
+| `0.7.0` – `0.7.3` | `2.6.x` | — | — |
+| `0.6.6` | `2.3.2` – `2.5.7` | — | — |
+
+</Section>
+
+<Section title="سرور Remnashop" description="مشخصات حداقلی و پیشنهادی" icon="Cpu">
+
+* **سیستم‌عامل**: Ubuntu یا Debian
+* **RAM**: حداقل 2 گیگابایت، پیشنهادی 4 گیگابایت
+* **CPU**: حداقل 2 هسته، پیشنهادی 4 هسته
+* **SSD**: 20 گیگابایت یا بیشتر
+
+<Callout type="warn">
+اگر Remnashop روی همان سرور پنل Remnawave اجرا شود، نیازها با هم جمع می‌شوند: [پیش‌نیازهای پنل](https://docs.rw/install/requirements/) را به این مقدارها اضافه کنید. حداقل برای هر دو با هم 4 گیگابایت RAM، ‏4 هستهٔ CPU و 40 گیگابایت SSD است.
+</Callout>
+
+</Section>
+
+<Section title="سرور ناحیهٔ کاربری" description="مشخصات حداقلی" icon="Globe">
+
+* **سیستم‌عامل**: Ubuntu یا Debian
+* **RAM**: حداقل 512 مگابایت
+* **CPU**: حداقل 1 هسته
+* **SSD**: 5 گیگابایت یا بیشتر
+
+<Callout type="idea">
+ناحیهٔ کاربری یک کانتینر سبک nginx با فایل‌های ایستا و پروکسی API است و می‌تواند روی همان سرور Remnashop اجرا شود.
+</Callout>
+
+</Section>
+
+<Section title="نرم‌افزار" description="آنچه باید پیش از شروع نصب کنید" icon="Container">
+
+Remnashop به Docker همراه با افزونهٔ Docker Compose نیاز دارد.
+
+```bash title="نصب Docker با اسکریپت رسمی"
+sudo curl -fsSL https://get.docker.com | sh
+```
+
+</Section>

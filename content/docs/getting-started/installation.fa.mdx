@@ -1,0 +1,304 @@
+---
+translatedFrom: 'c4c2c956f688'
+title: نصب
+icon: Download
+---
+
+<Callout type="warn">
+پیش از شروع، صفحهٔ [پیش‌نیازها](/fa/docs/getting-started/requirements) را ببینید.
+</Callout>
+
+<Section title="نصب Docker" description="Docker و افزونهٔ Docker Compose" icon="Container">
+
+اگر Docker نصب نیست، آن را نصب کنید.
+
+```bash title="نصب Docker با اسکریپت رسمی"
+sudo curl -fsSL https://get.docker.com | sh
+```
+
+</Section>
+
+<Section title="روش نصب" description="محل اجرای Remnashop نسبت به پنل Remnawave" icon="Split">
+
+<MethodSwitch same="روی همان سرور" separate="روی سرورهای جدا" />
+
+<Method only="same">
+
+اگر Remnashop روی همان سرور پنل Remnawave اجرا می‌شود، این روش را انتخاب کنید. Remnashop از طریق شبکهٔ داخلی Docker به Remnawave وصل می‌شود.
+
+</Method>
+
+<Method only="separate">
+
+اگر Remnashop روی سروری جدا از پنل Remnawave اجرا می‌شود، این روش را انتخاب کنید. Remnashop از طریق نشانی بیرونی HTTPS به Remnawave وصل می‌شود.
+
+</Method>
+
+</Section>
+
+<Section title="گام ۱: ساخت پوشهٔ پروژه" description="پوشه‌ای برای فایل‌های Remnashop" icon="FolderPlus">
+
+```bash title="ساخت پوشهٔ پروژه"
+mkdir /opt/remnashop && cd /opt/remnashop
+```
+
+</Section>
+
+<Section title="گام ۲: دریافت فایل‌های لازم" description="docker-compose.yml و ‎.env" icon="Download">
+
+<Method only="same">
+
+```bash title="دریافت docker-compose.yml (Remnashop و پنل روی یک سرور)"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.internal.yml
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="دریافت docker-compose.yml (Remnashop و پنل روی سرورهای جدا)"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.external.yml
+```
+
+</Method>
+
+```bash title="دریافت فایل ‎.env"
+curl -o .env https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/.env.example && chmod 600 .env
+```
+
+</Section>
+
+<Section title="گام ۳: ساخت کلیدهای محرمانه" description="کلیدهای رمزنگاری و رمزهای عبور" icon="KeyRound">
+
+با اجرای دستورهای زیر، کلیدها و رمزهای عبور را بسازید:
+
+```bash title="ساخت کلیدهای محرمانه"
+sed -i "s|^APP_CRYPT_KEY=change_me$|APP_CRYPT_KEY=$(openssl rand -base64 32 | tr -d '\n')|" .env && sed -i "s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')|" .env
+```
+
+```bash title="ساخت رمزهای عبور"
+sed -i "s|^DATABASE_PASSWORD=change_me$|DATABASE_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env && sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
+```
+
+<Callout type="warn">
+یک نسخه از `APP_CRYPT_KEY` را بیرون از این سرور و کنار پشتیبان‌های پایگاه داده نگه دارید و پس از نخستین اجرا هرگز آن را تغییر ندهید. اگر این کلید گم شود یا تغییر کند، رمزهای عبور، توکن ربات، رمزهای OAuth و اطلاعات درگاه‌های پرداخت از کار می‌افتند و پشتیبان‌های موجود دیگر قابل بازیابی نیستند.
+</Callout>
+
+</Section>
+
+<Section title="گام ۴: تنظیم فایل ‎.env" description="دامنه، کلیدها و اتصال به Remnawave" icon="FileCog">
+
+<Callout type="idea">
+توضیح کامل متغیرها در صفحهٔ [متغیرهای محیطی](/fa/docs/getting-started/environment) آمده است.
+</Callout>
+
+فایل `.env` را باز کنید:
+
+```bash title="ویرایش فایل ‎.env"
+cd /opt/remnashop && nano .env
+```
+
+<Method only="same">
+
+```bash title="محتوای فایل ‎.env"
+# Domain through which Remnashop is publicly accessible. The dashboard is served on it,
+# and webhooks arrive at it (Telegram, payment systems, Remnawave).
+# !!! WARNING: Specify the domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+APP_DOMAIN=change_me
+
+# Encryption key for sensitive data (bot token, OAuth secrets, payment gateway credentials) in the database.
+# !!! CRITICALLY IMPORTANT: Never share this key, and never change it after the first start.
+APP_CRYPT_KEY=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Secret used to sign JWTs. Do not reuse APP_CRYPT_KEY here.
+# !!! CRITICALLY IMPORTANT: Never share this secret.
+APP_JWT_SECRET=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Hostname or Docker service name for connecting to the Remnawave API.
+# Without HTTP/HTTPS and without a trailing slash.
+REMNAWAVE_HOST=remnawave
+
+# API token for authenticating with Remnawave.
+# Created in the panel: Settings → API Tokens.
+REMNAWAVE_TOKEN=change_me
+
+# Secret token for verifying incoming webhooks from Remnawave.
+# In the Remnawave panel, this corresponds to WEBHOOK_SECRET_HEADER (env).
+REMNAWAVE_WEBHOOK_SECRET=change_me
+
+# Database password.
+DATABASE_PASSWORD=change_me # SHOULD ALREADY BE SET IN STEP 3
+```
+
+<Callout type="idea">
+در `REMNAWAVE_HOST=remnawave` نام کانتینر در شبکهٔ Docker پنل Remnawave به کار رفته است.
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+```bash title="محتوای فایل ‎.env"
+# Domain through which Remnashop is publicly accessible. The dashboard is served on it,
+# and webhooks arrive at it (Telegram, payment systems, Remnawave).
+# !!! WARNING: Specify the domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+APP_DOMAIN=change_me
+
+# Encryption key for sensitive data (bot token, OAuth secrets, payment gateway credentials) in the database.
+# !!! CRITICALLY IMPORTANT: Never share this key, and never change it after the first start.
+APP_CRYPT_KEY=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Secret used to sign JWTs. Do not reuse APP_CRYPT_KEY here.
+# !!! CRITICALLY IMPORTANT: Never share this secret.
+APP_JWT_SECRET=change_me # SHOULD ALREADY BE SET IN STEP 3
+
+# Remnawave panel domain for connecting over external HTTPS.
+# !!! Specify the domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+REMNAWAVE_HOST=panel.domain.com
+
+# API token for authenticating with Remnawave.
+# Created in the panel: Settings → API Tokens.
+REMNAWAVE_TOKEN=change_me
+
+# Secret token for verifying incoming webhooks from Remnawave.
+# In the Remnawave panel, this corresponds to WEBHOOK_SECRET_HEADER (env).
+REMNAWAVE_WEBHOOK_SECRET=change_me
+
+# Database password.
+DATABASE_PASSWORD=change_me # SHOULD ALREADY BE SET IN STEP 3
+```
+
+<Callout type="idea">
+در `REMNAWAVE_HOST` دامنهٔ پنل Remnawave خود را بنویسید. نمونه: `REMNAWAVE_HOST=panel.domain.com`.
+</Callout>
+
+</Method>
+
+<Callout type="idea">
+در `REMNAWAVE_TOKEN` باید توکن API پنل قرار بگیرد. آن را در پنل Remnawave از بخش “Settings” (تنظیمات) ← “API Tokens” (توکن‌های API) بسازید.
+</Callout>
+
+<Callout type="warn">
+مقدار `REMNAWAVE_WEBHOOK_SECRET` باید با `WEBHOOK_SECRET_HEADER` در فایل `.env` پنل یکی باشد.
+</Callout>
+
+<Callout type="warn">
+اگر از Remnawave Reverse-Proxy ساختهٔ eGames استفاده می‌کنید، کوکی احراز هویت را اضافه کنید. نمونه: `REMNAWAVE_COOKIE=rEmnaprx=aBCDefgh1`. روش گرفتن کوکی: [راهنما](https://wiki.egam.es/ru/troubleshooting/common-issues/#%D1%83%D1%82%D0%B5%D1%80%D1%8F%D0%BD%D0%BD%D1%8B%D0%B9-cookie-%D0%BF%D1%83%D1%82%D0%B8-%D0%BA-%D0%BF%D0%B0%D0%BD%D0%B5%D0%BB%D0%B8) (به زبان روسی).
+</Callout>
+
+</Section>
+
+<Section title="گام ۵: تنظیم وب‌هوک از پنل به Remnashop" description="همگام نگه داشتن کاربران با پنل" icon="Webhook">
+
+<Callout type="error">
+این گام حیاتی است: Remnashop از طریق وب‌هوک از تغییر کاربران در پنل باخبر می‌شود.
+</Callout>
+
+فایل `.env` پنل Remnawave را باز کنید:
+
+```bash title="ویرایش فایل ‎.env پنل"
+cd /opt/remnawave && nano .env
+```
+
+مقدار `WEBHOOK_ENABLED=true` را بگذارید و `WEBHOOK_URL` را به دامنهٔ Remnashop (مقدار `APP_DOMAIN`) اشاره دهید:
+
+```bash title="محتوای فایل ‎.env پنل"
+WEBHOOK_ENABLED=true
+WEBHOOK_URL=https://shop.domain.com/api/v1/remnawave
+```
+
+<Callout type="warn">
+به‌جای `shop.domain.com` دامنهٔ واقعی خود را بنویسید.
+</Callout>
+
+<Method only="same">
+
+<Callout type="idea">
+می‌توانید به‌جای دامنه از نشانی داخلی استفاده کنید: `WEBHOOK_URL=http://remnashop:5000/api/v1/remnawave`. در این حالت رسیدن وب‌هوک به دامنه، گواهی و پروکسی معکوس وابسته نیست.
+</Callout>
+
+</Method>
+
+در همان فایل متغیر `WEBHOOK_SECRET_HEADER` را پیدا و مقدارش را کپی کنید:
+
+```bash title="محتوای فایل ‎.env پنل"
+WEBHOOK_SECRET_HEADER=ey1234567890qwertyuiopasdfghjklzxcvbnm
+```
+
+<Callout type="idea">
+مقدار `ey1234567890qwertyuiopasdfghjklzxcvbnm` فقط یک نمونه است.
+</Callout>
+
+برای اعمال تغییرات، کانتینر پنل Remnawave را دوباره راه‌اندازی کنید:
+
+```bash title="راه‌اندازی دوبارهٔ کانتینر Remnawave"
+cd /opt/remnawave && docker compose up -d
+```
+
+به فایل `.env` در Remnashop برگردید و مقدار کپی‌شده را در `REMNAWAVE_WEBHOOK_SECRET` بگذارید:
+
+```bash title="ویرایش فایل ‎.env در Remnashop"
+cd /opt/remnashop && nano .env
+```
+
+```bash title="محتوای فایل ‎.env در Remnashop"
+REMNAWAVE_WEBHOOK_SECRET=ey1234567890qwertyuiopasdfghjklzxcvbnm
+```
+
+<Callout type="warn">
+مقدار `REMNAWAVE_WEBHOOK_SECRET` باید با `WEBHOOK_SECRET_HEADER` در فایل `.env` پنل یکی باشد.
+</Callout>
+
+</Section>
+
+<Section title="گام ۶: اجرای Remnashop" description="کانتینرهای Remnashop" icon="Play">
+
+```bash title="اجرای کانتینرها"
+docker compose up -d && docker compose logs -f -t
+```
+
+<Callout type="idea">
+Remnashop چند کانتینر دارد: API همراه با داشبورد، ربات تلگرام، `worker` و `scheduler` و همچنین PostgreSQL و Valkey. ربات اختیاری است و زیر بار زیاد می‌توانید پردازش اضافه کنید؛ صفحهٔ [مقیاس‌پذیری](/fa/docs/getting-started/scaling) را ببینید.
+</Callout>
+
+</Section>
+
+<Section title="گام ۷: پروکسی معکوس" description="دسترسی به Remnashop از بیرون" icon="ShieldCheck">
+
+<Callout type="error" title="Remnashop برای کارکرد درست به پروکسی معکوس نیاز دارد">
+سرویس‌ها را مستقیم در اینترنت عمومی باز نکنید.
+</Callout>
+
+یکی از پروکسی‌های معکوس را راه‌اندازی کنید. مسیرها در صفحهٔ [نمای کلی](/fa/docs/reverse-proxy) توضیح داده شده‌اند.
+
+<Cards>
+<Card title="Caddy" href="/fa/docs/reverse-proxy/caddy">
+کوتاه‌ترین پیکربندی؛ انتخابی خوب برای شروع از صفر
+</Card>
+<Card title="Nginx" href="/fa/docs/reverse-proxy/nginx">
+تنظیمات انعطاف‌پذیر؛ مناسب وقتی Nginx از قبل روی سرور اجرا می‌شود
+</Card>
+<Card title="Traefik" href="/fa/docs/reverse-proxy/traefik">
+مسیریابی پویا؛ مناسب وقتی Traefik از قبل روی سرور اجرا می‌شود
+</Card>
+</Cards>
+
+</Section>
+
+<Section title="گام ۸: نخستین ورود" description="حساب مالک و ربات تلگرام" icon="LogIn">
+
+پس از راه‌اندازی پروکسی معکوس، نشانی `https://shop.domain.com` (دامنهٔ `APP_DOMAIN`) را در مرورگر باز کنید و حساب مالک را بسازید. فرم یک کد راه‌اندازی (setup code) می‌خواهد: تا وقتی مالکی وجود ندارد، `api` در هر بار اجرا این کد را در لاگ خود می‌نویسد.
+
+```bash
+docker compose logs remnashop | grep "Setup code"
+```
+
+گزینهٔ ۹ در [ابزار نجات CLI](/fa/docs/getting-started/rescue-cli) هم این کد را نشان می‌دهد.
+
+سپس ربات تلگرام را وصل کنید: در داشبورد “Settings” ← “Telegram bot” (ربات تلگرام) را باز کنید، توکن دریافتی از [‎@BotFather](https://t.me/BotFather) را وارد و ذخیره کنید و “Restart” (راه‌اندازی دوباره) را بزنید. کلید محرمانهٔ وب‌هوک با نخستین ذخیره خودکار ساخته می‌شود.
+
+<Callout type="idea">
+حساب مالک فقط یک بار ساخته می‌شود. پس از آن ثبت‌نام در داشبورد بسته است.
+</Callout>
+
+</Section>

@@ -1,0 +1,145 @@
+---
+translatedFrom: '1405c3ab4a53'
+title: به‌روزرسانی
+icon: RefreshCw
+---
+
+<Callout type="idea">
+پیش از به‌روزرسانی، [تاریخچهٔ تغییرات](/fa/docs/overview/whats-new) را ببینید؛ شاید لازم باشد کاری انجام دهید.
+</Callout>
+
+<Section title="Remnashop" description="ربات، داشبورد و کارهای پس‌زمینه" icon="Package">
+
+```bash title="به‌روزرسانی و راه‌اندازی دوباره"
+cd /opt/remnashop && docker compose pull && docker compose down && docker compose up -d && docker compose logs -f
+```
+
+```bash title="پاک کردن ایمیج‌های بی‌استفاده"
+docker image prune
+```
+
+</Section>
+
+<Section title="ناحیهٔ کاربری" description="ناحیهٔ کاربری مشتری در مرورگر" icon="Globe">
+
+```bash title="به‌روزرسانی و راه‌اندازی دوباره"
+cd /opt/remnashop/cabinet && docker compose pull && docker compose down && docker compose up -d && docker compose logs -f
+```
+
+</Section>
+
+<Section title="صفحهٔ اشتراک" description="صفحه‌ای که لینک اشتراک باز می‌کند" icon="Smartphone">
+
+صفحهٔ [صفحهٔ اشتراک](/fa/docs/getting-started/subscription-page#بهروزرسانی) را ببینید.
+
+</Section>
+
+<Section title="رفتن از ‎0.x به 1.0" description="معماری تازه، انتقال پایگاه دادهٔ قدیمی" icon="TriangleAlert">
+
+معماری در 1.0 کاملاً تغییر کرده است، پس دستور به‌روزرسانی بالا اینجا کار نمی‌کند. این گام‌ها برای هر نسخهٔ ‎0.x از 0.1.0 به بعد معتبرند. پایگاه دادهٔ قدیمی در نخستین اجرای 1.0 خودکار منتقل می‌شود: Remnashop نخست یک پشتیبان امضاشده در `backups/` می‌نویسد و سپس جدول‌های قدیمی را در طرح‌وارهٔ جداگانهٔ `legacy` نگه می‌دارد؛ تا وقتی آن‌ها را حذف نکرده‌اید، انتقال قابل برگشت است.
+
+<Callout type="error" title="نسخهٔ قدیمی را کامل متوقف کنید">
+در 1.0 کانتینرهای `worker` و `scheduler` نام تازه‌ای دارند (`remnashop-worker` به‌جای `remnashop-taskiq-worker`). اگر فقط فایل‌ها را عوض کنید و `docker compose up -d` را اجرا کنید، کانتینرهای قدیمی با کد قدیمی روی پایگاه دادهٔ منتقل‌شده به کار ادامه می‌دهند. نسخهٔ قدیمی را با `docker-compose.yml` **قدیمی** متوقف کنید و 1.0 را با `--remove-orphans` اجرا کنید.
+</Callout>
+
+**گام ۱. فایل‌های قدیمی را نگه دارید و نسخهٔ قدیمی را متوقف کنید**
+
+```bash title="کپی فایل‌ها و توقف"
+cd /opt/remnashop && cp -p .env .env.old && cp docker-compose.yml docker-compose.old.yml && docker compose down
+```
+
+**گام ۲. فایل docker-compose.yml تازه را دریافت کنید**
+
+همان حالتی را انتخاب کنید که نسخهٔ قدیمی را با آن اجرا می‌کردید.
+
+```bash title="روی همان سرور پنل"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.internal.yml
+```
+
+```bash title="روی سرور جدا"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/docker-compose.prod.external.yml
+```
+
+**گام ۳. فایل ‎.env تازه را آماده کنید**
+
+```bash title="فایل ‎.env تازه و کلید JWT"
+curl -o .env https://raw.githubusercontent.com/remnashop/remnashop/refs/heads/main/.env.example && chmod 600 .env .env.old && sed -i "s|^APP_JWT_SECRET=change_me$|APP_JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')|" .env && nano .env
+```
+
+این مقدارها را بدون تغییر از `.env.old` کپی کنید:
+
+* `APP_DOMAIN`;
+* `APP_CRYPT_KEY` — **دقیقاً همان کلید قدیمی**. با هر کلید دیگری انتقال پیش از شروع متوقف می‌شود: داده‌های محرمانهٔ پایگاه داده با آن رمزنگاری شده‌اند؛
+* `DATABASE_PASSWORD` و اگر تغییرشان داده‌اید، `DATABASE_USER` و `DATABASE_NAME`؛ پایگاه داده از قبل با این اطلاعات وجود دارد و با رمز تازه باز نمی‌شود؛
+* `REMNAWAVE_HOST`، `REMNAWAVE_TOKEN`، `REMNAWAVE_WEBHOOK_SECRET` و اگر تنظیم شده‌اند، `REMNAWAVE_CADDY_TOKEN`، `REMNAWAVE_COOKIE`، `REMNAWAVE_CF_CLIENT_ID`، `REMNAWAVE_CF_CLIENT_SECRET`؛
+* `REDIS_PASSWORD` اگر تنظیم شده است؛ در غیر این صورت با دستور پس از این فهرست یک رمز تازه بسازید؛
+* `BOT_OWNER_ID` — آن را به انتهای فایل اضافه کنید. انتقال فقط برای پیدا کردن مالک از آن استفاده می‌کند؛ بدون آن، کاربری که در نسخهٔ قدیمی نقش مالک داشته، مالک می‌شود. پیش از 0.7 نام این متغیر `BOT_DEV_ID` بود؛ مقدار آن را در `BOT_OWNER_ID` کپی کنید.
+
+```bash title="رمز Redis، اگر نسخهٔ قدیمی رمزی نداشت"
+sed -i "s|^# REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 32 | tr -d '\n')|" .env
+```
+
+متغیرهای `BOT_TOKEN`، `BOT_SECRET_TOKEN` و دیگر متغیرهای حذف‌شده (فهرست پایین‌تر) را کپی نکنید؛ دیگر خوانده نمی‌شوند.
+
+**گام ۴. مسیر ربات را به پروکسی معکوس اضافه کنید**
+
+در نسخهٔ قدیمی همهٔ درخواست‌ها به `remnashop:5000` می‌رفت. در 1.0 وب‌هوک تلگرام یعنی `/api/v1/telegram` را کانتینر جداگانهٔ `remnashop-telegram:5001` پاسخ می‌دهد؛ برای آن یک مسیر اضافه کنید و بقیه را دست نزنید. پیکربندی‌های آماده: [Caddy](/fa/docs/reverse-proxy/caddy)، [Nginx](/fa/docs/reverse-proxy/nginx)، [Traefik](/fa/docs/reverse-proxy/traefik).
+
+<Callout type="idea">
+نشانی وب‌هوک‌های درگاه‌های پرداخت و پنل Remnawave تغییر نمی‌کند و لازم نیست تنظیماتشان را عوض کنید.
+</Callout>
+
+**گام ۵. نسخهٔ 1.0 را اجرا کنید**
+
+```bash title="اجرا و انتقال پایگاه داده"
+docker compose pull && docker compose up -d --remove-orphans && docker compose logs -f remnashop
+```
+
+گزارش انتقال در لاگ `remnashop` دیده می‌شود: چه چیزی منتقل شده، چه چیزی و چرا کنار گذاشته شده و مسیر پشتیبان کجاست. کانتینرهای ربات، `worker` و `scheduler` پس از پایان انتقال اجرا می‌شوند.
+
+<Callout type="warn">
+در پایگاه دادهٔ بزرگ، انتقال ممکن است بیش از 10 دقیقه طول بکشد. اگر `docker compose up` اعلام کرد که `remnashop` در وضعیت unhealthy است، منتظر گزارش در لاگ بمانید و دوباره `docker compose up -d --remove-orphans` را اجرا کنید.
+</Callout>
+
+**گام ۶. وارد داشبورد شوید**
+
+نشانی `https://shop.domain.com` (دامنهٔ `APP_DOMAIN`) را در مرورگر باز کنید و نام کاربری و رمز عبور مالک را تعیین کنید؛ آن‌ها به حساب منتقل‌شدهٔ مالک با همهٔ داده‌هایش وصل می‌شوند. فرم یک کد راه‌اندازی می‌خواهد: `api` آن را در لاگ خود می‌نویسد (`docker compose logs remnashop | grep "Setup code"`) و گزینهٔ ۹ ابزار نجات CLI هم نشانش می‌دهد. سپس در Settings ← Telegram bot توکن ربات را وارد و ذخیره کنید و ربات را با دکمهٔ “Restart” (راه‌اندازی دوباره) دوباره راه بیندازید؛ کلید محرمانهٔ وب‌هوک با نخستین ذخیره خودکار ساخته می‌شود. پس از آن می‌توانید `BOT_OWNER_ID` را از `.env` حذف کنید.
+
+**گام ۷. دادهٔ نسخهٔ قدیمی را حذف کنید**
+
+وقتی همه چیز درست کار کرد، طرح‌وارهٔ `legacy` را با گزینهٔ “Delete old-version data” (حذف دادهٔ نسخهٔ قدیمی) در [CLI](/fa/docs/getting-started/rescue-cli) حذف کنید:
+
+```bash title="CLI"
+docker compose run --rm remnashop cli
+```
+
+<Accordions>
+<Accordion title="انتقال با خطا متوقف شد">
+علت در لاگ `remnashop` نوشته شده است. اگر خطا پس از ساخت پشتیبان رخ دهد، فایل `legacy-migration-failed.txt` در `backups/` ساخته می‌شود؛ تا وقتی این فایل وجود دارد، `remnashop` انتقال را دوباره امتحان نمی‌کند. علت را برطرف کنید و سپس “Migrate data from the old version” (انتقال داده از نسخهٔ قدیمی) را در CLI اجرا کنید، یا فایل را حذف و `docker compose up -d` را اجرا کنید.
+</Accordion>
+<Accordion title="بازگشت به نسخهٔ قدیمی">
+نسخهٔ 1.0 را متوقف کنید (`docker compose down`)، در CLI گزینهٔ “Roll back the migration” (برگرداندن انتقال) را انتخاب کنید و سپس فایل‌های قدیمی را برگردانید و نسخهٔ قدیمی را اجرا کنید:
+
+```bash title="برگشت به نسخهٔ قدیمی"
+mv .env.old .env && mv docker-compose.old.yml docker-compose.yml && docker compose up -d --remove-orphans
+```
+
+این کار دادهٔ نسخهٔ قدیمی را به وضعیت پیش از انتقال برمی‌گرداند: همهٔ تغییرات انجام‌شده در 1.0 از بین می‌رود. اگر آخرین نسخهٔ 0.8 را نداشتید، CLI به‌جای آن پیشنهاد می‌کند پشتیبان پیش از انتقال را با “Restore backup” (بازیابی پشتیبان) بازیابی کنید؛ راهنمایی آن را دنبال کنید. پس از “Delete old-version data” تنها راه بازگشت، پشتیبان است.
+</Accordion>
+</Accordions>
+
+**چه چیزی تغییر کرده است:**
+
+* مدیریت فروشگاه از ربات به داشبوردی منتقل شده که روی نشانی `APP_DOMAIN` است. ربات اکنون اختیاری است و پردازش واحد به چند پردازش تقسیم شده است: `api`، `telegram`، `worker` و `scheduler`.
+* مالک با نام کاربری و رمز عبور وارد داشبورد می‌شود؛ `BOT_OWNER_ID` فقط برای انتقال لازم است.
+* توکن ربات، کلید محرمانهٔ وب‌هوک و پروکسی در تنظیمات ربات در داشبورد وارد و به‌صورت رمزنگاری‌شده در پایگاه داده نگه‌داری می‌شوند.
+* زبان‌ها، دستورهای ربات، بنرها و متن‌ها در داشبورد تنظیم می‌شوند. بنرها و فایل `custom.ftl` از پوشهٔ `assets` نسخهٔ قدیمی منتقل نمی‌شوند.
+* مستندات API از داشبورد باز می‌شود و کلید جداگانهٔ Swagger حذف شده است.
+
+**متغیرهای `.env`:**
+
+حذف‌شده: `BOT_TOKEN`، `BOT_DEV_ID`، `BOT_SECRET_TOKEN`، `BOT_PROXY_URL`، `BOT_SUPPORT_USERNAME`، `BOT_MINI_APP`، `BOT_SETUP_COMMANDS`، `BOT_USE_BANNERS`، `BOT_RESET_WEBHOOK`، `BOT_DROP_PENDING_UPDATES`، `APP_LOCALES`، `APP_DEFAULT_LOCALE`، `APP_SWAGGER_ENABLED`.
+
+اضافه‌شده: `APP_JWT_SECRET` (الزامی)، `APP_SECURE_COOKIES`، `APP_METRICS_ENABLED`، `APP_METRICS_PORT`، `APP_WORKERS`، `CABINET_DOMAIN`، `CABINET_PROXY_SECRET`، `WORKER_PROCESSES`، `WORKER_MAX_ASYNC_TASKS`، `DATABASE_MAX_CONNECTIONS`، مهلت‌های پایگاه داده، `BOT_API_URL`، `REMNAWAVE_USERNAME_PREFIX`، `COMPOSE_PROFILES`، `ADMIN_API_PORT`؛ صفحهٔ [متغیرهای محیطی](/fa/docs/getting-started/environment) را ببینید.
+
+</Section>

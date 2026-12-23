@@ -1,0 +1,138 @@
+---
+translatedFrom: '324683342f1a'
+title: Cloudflare
+icon: Cloud
+---
+
+وقتی دامنه‌های Remnashop یا ناحیهٔ کاربری از Cloudflare می‌گذرند (ابر نارنجی)، پروکسی معکوس به‌جای نشانی مشتری نشانی Cloudflare را می‌بیند. Remnashop نشانی IP مشتری را از پروکسی معکوس می‌گیرد؛ پس بدون تنظیم زیر همهٔ مشتریان با نشانی Cloudflare دیده می‌شوند: محدودیت تعداد درخواست میانشان مشترک می‌شود و فهرست IPهای مجاز از کار می‌افتد.
+
+<Callout type="idea">
+با ابر خاکستری (DNS only) به این کار نیازی نیست.
+</Callout>
+
+<Callout type="warn">
+این تنظیم را برای هر دو دامنهٔ Remnashop و ناحیهٔ کاربری انجام دهید: ناحیهٔ کاربری نشانی‌ای را که از پروکسی معکوس گرفته به Remnashop می‌دهد.
+</Callout>
+
+<Section title="شیوهٔ کار" description="اعتماد به هدر CF-Connecting-IP" icon="Route">
+
+Cloudflare نشانی مشتری را در هدر `CF-Connecting-IP` می‌فرستد. پروکسی معکوس باید نشانی را از این هدر بگیرد، اما فقط برای درخواست‌هایی که از نشانی‌های Cloudflare می‌آیند: در غیر این صورت هر کسی که مستقیم به سرور وصل شود می‌تواند IP شخص دیگری را در هدر بگذارد.
+
+پیکربندی‌های زیر محدوده‌های Cloudflare در زمان نوشتن این راهنما را دارند. فهرست‌های به‌روز: [IPv4](https://www.cloudflare.com/ips-v4) و [IPv6](https://www.cloudflare.com/ips-v6).
+
+</Section>
+
+<Section title="Caddy" description="trusted_proxies و client_ip_headers" icon="Server">
+
+در بالای Caddyfile یک بلوک تنظیمات سراسری اضافه کنید:
+
+```text title="Caddyfile"
+{
+	servers {
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+```
+
+<Callout type="warn">
+اگر Caddyfile از قبل بلوک تنظیمات سراسری دارد (`{ ... }` در بالای فایل)، `servers` را به همان بلوک اضافه کنید و بلوک دوم نسازید.
+</Callout>
+
+سپس `header_up X-Forwarded-For {client_ip}` را به هر `reverse_proxy` در سایت‌های Remnashop و ناحیهٔ کاربری اضافه کنید:
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001 {
+                        header_up X-Forwarded-For {client_ip}
+                }
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop:5000 {
+                        header_up X-Forwarded-For {client_ip}
+                }
+        }
+}
+https://CABINET_DOMAIN {
+        encode
+        reverse_proxy http://remnashop-cabinet:80 {
+                header_up X-Forwarded-For {client_ip}
+        }
+}
+```
+
+<Callout type="idea">
+بدون `header_up`، برنامهٔ Caddy نشانی Cloudflare را به انتهای `X-Forwarded-For` اضافه می‌کند و Remnashop دقیقاً آخرین نشانی را می‌خواند.
+</Callout>
+
+</Section>
+
+<Section title="Nginx" description="ماژول real_ip" icon="Server">
+
+این بخش را در بالای `nginx.conf` کنار بلوک‌های `upstream` اضافه کنید:
+
+```nginx title="nginx.conf"
+# Cloudflare: the client address from CF-Connecting-IP, only from Cloudflare's addresses
+set_real_ip_from 173.245.48.0/20;
+set_real_ip_from 103.21.244.0/22;
+set_real_ip_from 103.22.200.0/22;
+set_real_ip_from 103.31.4.0/22;
+set_real_ip_from 141.101.64.0/18;
+set_real_ip_from 108.162.192.0/18;
+set_real_ip_from 190.93.240.0/20;
+set_real_ip_from 188.114.96.0/20;
+set_real_ip_from 197.234.240.0/22;
+set_real_ip_from 198.41.128.0/17;
+set_real_ip_from 162.158.0.0/15;
+set_real_ip_from 104.16.0.0/13;
+set_real_ip_from 104.24.0.0/14;
+set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
+set_real_ip_from 2400:cb00::/32;
+set_real_ip_from 2606:4700::/32;
+set_real_ip_from 2803:f800::/32;
+set_real_ip_from 2405:b500::/32;
+set_real_ip_from 2405:8100::/32;
+set_real_ip_from 2a06:98c0::/29;
+set_real_ip_from 2c0f:f248::/32;
+real_ip_header CF-Connecting-IP;
+```
+
+تغییر دیگری لازم نیست: `X-Real-IP $remote_addr` و `X-Forwarded-For $proxy_add_x_forwarded_for` در پیکربندی Remnashop و ناحیهٔ کاربری از این پس نشانی درست را می‌فرستند.
+
+</Section>
+
+<Section title="Traefik" description="پشتیبانی داخلی ندارد" icon="Server">
+
+<Callout type="warn">
+Traefik نمی‌تواند نشانی مشتری را از `CF-Connecting-IP` بگیرد. با `forwardedHeaders.trustedIPs` مقدار ورودی `X-Forwarded-For` را نگه می‌دارد، اما نشانی Cloudflare را به انتهای آن اضافه می‌کند و Remnashop دقیقاً آخرین نشانی را می‌خواند.
+</Callout>
+
+اگر دامنه‌های شما از Cloudflare می‌گذرند، از Caddy یا Nginx استفاده کنید. راه دیگر، افزونه‌ای شخص ثالث برای Traefik است که `X-Forwarded-For` را از روی `CF-Connecting-IP` بازنویسی می‌کند؛ چنین افزونه‌هایی همراه Traefik نیستند و ما آن‌ها را آزمایش نکرده‌ایم.
+
+</Section>
+
+<Section title="بررسی" description="نشانی مشتری در Remnashop" icon="CircleCheck">
+
+پروکسی معکوس را دوباره راه‌اندازی کنید و ببینید Remnashop و ناحیهٔ کاربری چه نشانی‌ای می‌بینند. IP خود را می‌توانید برای نمونه در [ifconfig.me](https://ifconfig.me) ببینید.
+
+**Remnashop.** مستندات API را از داشبورد باز کنید و خط `Docs access granted to IP` را در لاگ پیدا کنید:
+
+```bash title="لاگ Remnashop"
+cd /opt/remnashop && docker compose logs remnashop | grep "Docs access"
+```
+
+**ناحیهٔ کاربری.** ناحیهٔ کاربری را در مرورگر باز کنید و نخستین نشانی را در خط‌های لاگ دسترسی ببینید:
+
+```bash title="لاگ ناحیهٔ کاربری"
+cd /opt/remnashop/cabinet && docker compose logs --tail 5
+```
+
+هر دو باید IP شما را نشان دهند، نه نشانی‌ای از محدوده‌های Cloudflare.
+
+</Section>

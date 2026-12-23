@@ -84,3 +84,4 @@ cannot strip the default locale prefix at request time. The result:
 | `/docs/...` | documentation, English |
 | `/ru/` | landing page, Russian |
 | `/ru/docs/...` | documentation, Russian |
+| `/fa/`, `/fa/docs/...` | the same in Persian |
