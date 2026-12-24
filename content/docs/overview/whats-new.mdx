@@ -22,7 +22,7 @@ Remnashop 1.3.1 works with web cabinet 1.3.0 and subscription page 1.1.0. Update
 **New features:**
 
 * **Your own texts and languages in the web cabinet.** Interface texts can be replaced and a new language added with files in a `locales` folder, without building an image. See [“Web cabinet”, step 9](/docs/getting-started/web-cabinet#step-9-your-own-texts-and-languages).
-* **Renewal from the subscription page.** The renew button opens the renewal of this very subscription in the web cabinet instead of the catalog, where a customer could buy a second one. A working subscription now has the button too, except one with no expiry date. `remnashop.json` needs no changes: a `renewUrl` with the address of the web cabinet's purchase page counts as not set, any other link works as before.
+* **Renewal from the subscription page.** When `remnashop.json` sets `cabinetUrl`, the renew button opens the renewal of this very subscription in the web cabinet instead of the catalog, where a customer could buy a second one. A working subscription now has the button too, except one with no expiry date. The file needs no changes: a `renewUrl` with the address of the web cabinet's purchase page counts as not set, any other link works as before.
 * **Telegram channel in its own card** (Settings → Telegram bot → Telegram channel). The channel's ID and link can be set and changed without turning on the required subscription: broadcast posts go to the same channel. The bot must be an admin of the channel, which is checked when a new ID is saved. The channel cannot be removed while the subscription to it is required.
 * **PWA icon that fills the shape on Android** (Settings → Appearance → “Fill the icon shape on Android”). An uploaded icon fills the whole shape, without a white backdrop. Suits an icon with an opaque background to the edges and the artwork inside the central circle (80%). Off by default.
 
@@ -30,12 +30,12 @@ Remnashop 1.3.1 works with web cabinet 1.3.0 and subscription page 1.1.0. Update
 
 * **Broadcasts:** text messages and channel posts are sent without link previews. The links themselves stay clickable.
 * **Broadcasts:** the Telegram test message is sent in the language open in the editor, not in the admin's account language. If that language has no text, the broadcast's default language is used.
-* **Turnstile captcha for email sign-in:** a check is accepted only if it was solved for email sign-in. If `CABINET_DOMAIN` is set, Cloudflare's reply must name that domain.
+* **Turnstile captcha for email sign-in:** with web cabinet 1.3.1, a check is accepted only if it was solved for email sign-in; web cabinet 1.3.0 works as before. If `CABINET_DOMAIN` is set, Cloudflare's reply must name that domain.
 
 **API changes:**
 
 * `PUT /settings/bot/channel` is a new route that sets the Telegram channel.
-* `PUT /settings/bot/requirements`: omitting `channel_id` or `channel_url` keeps the saved value; it used to be cleared. To clear a value, send `null`.
+* `PUT /settings/bot/requirements`: omitting `channel_id` or `channel_url` keeps the saved value; it used to be cleared. To clear a value, send `null`; while the subscription to the channel is required, such a request is rejected.
 * The appearance settings gain an `app_icon_maskable` field.
 * `POST /broadcasts/{id}/actions/send-test` requires a `locale` field. The route is used by the dashboard and is not available to API tokens, so third-party integrations are not affected.
 
