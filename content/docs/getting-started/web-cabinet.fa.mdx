@@ -1,0 +1,295 @@
+---
+translatedFrom: '7adfff19c8ff'
+title: ناحیهٔ کاربری
+icon: Globe
+---
+
+<Section title="ناحیهٔ کاربری" description="شیوهٔ کار و آمادگی‌های لازم" icon="Globe">
+
+ناحیهٔ کاربری (web cabinet) بخش مشتری در مرورگر و Mini App تلگرام است: ورود، خرید و تمدید اشتراک، اتصال، پرداخت‌ها و معرفی دوستان. در کانتینر جداگانه‌ای اجرا می‌شود و از پروکسی خودش به API در Remnashop وصل می‌شود؛ پس مرورگر مشتری فقط دامنهٔ ناحیهٔ کاربری را می‌بیند. رابط آن به انگلیسی و روسی است و فعلاً زبان فارسی و چیدمان راست‌به‌چپ ندارد.
+
+<Callout type="warn">
+نخست Remnashop را طبق [راهنمای نصب](/fa/docs/getting-started/installation) نصب و اجرا کنید. ناحیهٔ کاربری به دامنهٔ جداگانه نیاز دارد، برای نمونه `cabinet.domain.com`.
+</Callout>
+
+</Section>
+
+<Section title="روش نصب" description="محل اجرای ناحیهٔ کاربری نسبت به Remnashop" icon="Split">
+
+<MethodSwitch same="روی همان سرور" separate="روی سرورهای جدا" />
+
+<Method only="same">
+
+اگر ناحیهٔ کاربری روی همان سرور Remnashop اجرا می‌شود، این روش را انتخاب کنید. ناحیهٔ کاربری از شبکهٔ داخلی Docker به API وصل می‌شود.
+
+</Method>
+
+<Method only="separate">
+
+اگر ناحیهٔ کاربری روی سرور دیگری اجرا می‌شود، این روش را انتخاب کنید. ناحیهٔ کاربری از دامنهٔ Remnashop و با HTTPS به API وصل می‌شود.
+
+</Method>
+
+</Section>
+
+<Section title="گام ۱: ساخت پوشه" description="پوشه‌ای برای فایل‌های ناحیهٔ کاربری" icon="FolderPlus">
+
+```bash title="ساخت پوشه"
+mkdir -p /opt/remnashop/cabinet && cd /opt/remnashop/cabinet
+```
+
+</Section>
+
+<Section title="گام ۲: دریافت فایل‌های لازم" description="docker-compose.yml و ‎.env" icon="Download">
+
+<Method only="same">
+
+```bash title="دریافت docker-compose.yml (ناحیهٔ کاربری و Remnashop روی یک سرور)"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/docker-compose.prod.internal.yml
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="دریافت docker-compose.yml (ناحیهٔ کاربری و Remnashop روی سرورهای جدا)"
+curl -o docker-compose.yml https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/docker-compose.prod.external.yml
+```
+
+</Method>
+
+```bash title="دریافت ‎.env"
+curl -o .env https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/.env.example && chmod 600 .env
+```
+
+<Callout type="error">
+اتصال پورت `127.0.0.1:5010` را در `docker-compose.yml` تغییر ندهید. ناحیهٔ کاربری به هدر `X-Forwarded-For` پروکسی معکوس اعتماد می‌کند؛ اگر مستقیم در اینترنت باز باشد، هر کسی می‌تواند IP دلخواه خود را جا بزند.
+</Callout>
+
+</Section>
+
+<Section title="گام ۳: تنظیم ‎.env" description="کلید مشترک و نشانی API" icon="KeyRound">
+
+ناحیهٔ کاربری نشانی IP مشتری را به Remnashop می‌دهد و درستی آن را با یک کلید محرمانه تأیید می‌کند. Remnashop فقط وقتی به این نشانی اعتماد می‌کند که کلید با کلید خودش یکی باشد.
+
+```bash title="ساخت کلید محرمانه"
+sed -i "s|^CABINET_PROXY_SECRET=change_me$|CABINET_PROXY_SECRET=$(openssl rand -hex 32)|" .env && grep ^CABINET_PROXY_SECRET= .env
+```
+
+مقدار نمایش‌داده‌شده را کپی کنید؛ در گام ۴ به آن نیاز دارید.
+
+<Method only="same">
+
+<Callout type="idea">
+مقدار `API_URL` را تغییر ندهید: `http://remnashop:5000` نام کانتینر Remnashop در شبکهٔ Docker با نام `remnawave-network` است. Remnashop را پیش از ناحیهٔ کاربری اجرا کنید؛ در غیر این صورت شبکه هنوز وجود ندارد و کانتینر اجرا نمی‌شود.
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+نشانی API در Remnashop را تنظیم کنید:
+
+```bash title="نشانی API"
+sed -i "s|^API_URL=.*|API_URL=https://SHOP_DOMAIN|" .env
+```
+
+<Callout type="warn">
+به‌جای `SHOP_DOMAIN` دامنهٔ Remnashop یعنی مقدار `APP_DOMAIN` را بنویسید. از `https://` و بدون اسلش پایانی استفاده کنید: ناحیهٔ کاربری `http://` ساده را فقط برای نام کانتینر در شبکهٔ Docker می‌پذیرد.
+</Callout>
+
+</Method>
+
+</Section>
+
+<Section title="گام ۴: تنظیم Remnashop" description="دامنهٔ ناحیهٔ کاربری و کلید مشترک" icon="FileCog">
+
+<Method only="separate">
+
+این گام را روی سرور Remnashop انجام دهید.
+
+</Method>
+
+فایل `.env` در Remnashop را باز کنید:
+
+```bash title="ویرایش فایل ‎.env در Remnashop"
+cd /opt/remnashop && nano .env
+```
+
+```bash title="محتوای ‎.env در Remnashop"
+# Web cabinet domain WITHOUT HTTP/HTTPS and WITHOUT a trailing slash.
+CABINET_DOMAIN=cabinet.domain.com
+
+# The same value as CABINET_PROXY_SECRET in the cabinet's .env (step 3).
+CABINET_PROXY_SECRET=change_me
+```
+
+برای اعمال تغییرات، ‏Remnashop را دوباره راه‌اندازی کنید:
+
+```bash title="راه‌اندازی دوبارهٔ Remnashop"
+cd /opt/remnashop && docker compose up -d
+```
+
+<Callout type="warn">
+مقدار `CABINET_PROXY_SECRET` باید در `.env` ناحیهٔ کاربری و `.env` در Remnashop یکی باشد. اگر این کلید لو رفت، کلید تازه‌ای بسازید و در هر دو فایل جایگزین کنید.
+</Callout>
+
+</Section>
+
+<Section title="گام ۵: اجرای ناحیهٔ کاربری" description="کانتینر ناحیهٔ کاربری" icon="Play">
+
+```bash title="اجرای کانتینر"
+cd /opt/remnashop/cabinet && docker compose up -d && docker compose logs -f -t
+```
+
+<Callout type="idea">
+بدون `API_URL` یا `CABINET_PROXY_SECRET`، یا با کلید یا نشانی نادرست، کانتینر اجرا نمی‌شود و علت را در لاگ می‌نویسد.
+</Callout>
+
+</Section>
+
+<Section title="گام ۶: پروکسی معکوس" description="دسترسی به ناحیهٔ کاربری از روی دامنه" icon="ShieldCheck">
+
+دامنهٔ ناحیهٔ کاربری را به سرور اشاره دهید (رکورد A، مانند دامنهٔ Remnashop) و آن را به پروکسی معکوس اضافه کنید. همهٔ درخواست‌های این دامنه به کانتینر `remnashop-cabinet:80` می‌روند که ناحیهٔ کاربری را نشان می‌دهد و درخواست‌های API را به Remnashop می‌فرستد.
+
+<Callout type="idea">
+نام `remnashop-cabinet` فقط داخل شبکهٔ Docker شناخته می‌شود. اگر پروکسی شما در Docker اجرا نمی‌شود، از `127.0.0.1:5010` استفاده کنید.
+</Callout>
+
+برای Caddy، یک بلوک سایت به Caddyfile اضافه کنید:
+
+```text title="Caddyfile"
+# WEB CABINET
+https://CABINET_DOMAIN {
+        encode
+        reverse_proxy http://remnashop-cabinet:80
+}
+```
+
+<Callout type="warn">
+به‌جای `CABINET_DOMAIN` دامنهٔ ناحیهٔ کاربری یعنی مقدار `CABINET_DOMAIN` در `.env` مربوط به Remnashop را بنویسید.
+</Callout>
+
+برای Nginx، گواهی دامنهٔ ناحیهٔ کاربری را با همان دستور دامنهٔ Remnashop در صفحهٔ [Nginx](/fa/docs/reverse-proxy/nginx) بگیرید؛ به‌جای `SHOP_DOMAIN` بنویسید `CABINET_DOMAIN` و در نام فایل‌ها به‌جای `shopdomain_` بنویسید `cabinetdomain_`. هر دو فایل را مانند فایل‌های دامنهٔ Remnashop در `docker-compose.yml` مربوط به Nginx mount کنید و این بخش را به `nginx.conf` اضافه کنید:
+
+```nginx title="nginx.conf"
+upstream remnashop-cabinet {
+    server remnashop-cabinet:80;
+}
+
+server {
+    server_name CABINET_DOMAIN;
+
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+
+    location / {
+        proxy_pass http://remnashop-cabinet;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_certificate "/etc/nginx/ssl/cabinetdomain_fullchain.pem";
+    ssl_certificate_key "/etc/nginx/ssl/cabinetdomain_privkey.key";
+}
+```
+
+برای Traefik، فایل `remnashop-cabinet.yml` را در پوشهٔ `config` کنار `remnashop.yml` بسازید؛ Traefik خودش آن را می‌خواند و گواهی می‌گیرد:
+
+```yaml title="remnashop-cabinet.yml"
+http:
+  routers:
+    remnashop-cabinet:
+      rule: "Host(`CABINET_DOMAIN`)"
+      entrypoints:
+        - https
+      tls:
+        certResolver: letsencrypt
+      service: remnashop-cabinet
+
+  services:
+    remnashop-cabinet:
+      loadBalancer:
+        servers:
+          - url: "http://remnashop-cabinet:80"
+```
+
+<Callout type="warn">
+اگر دامنهٔ ناحیهٔ کاربری از Cloudflare می‌گذرد (ابر نارنجی)، صفحهٔ [Cloudflare](/fa/docs/reverse-proxy/cloudflare) را هم انجام دهید؛ در غیر این صورت همهٔ کلاینت‌ها با نشانی Cloudflare دیده می‌شوند و محدودیت تعداد درخواست میانشان مشترک می‌شود.
+</Callout>
+
+<Method only="separate">
+
+<Callout type="idea">
+روی سرور جدا، ناحیهٔ کاربری شبکهٔ `remnawave-network` را خودش می‌سازد؛ پس پیکربندی‌های پروکسی روش «روی سرورهای جدا» بدون تغییر کار می‌کنند.
+</Callout>
+
+</Method>
+
+<Cards>
+<Card title="Caddy" href="/fa/docs/reverse-proxy/caddy">
+نصب و اجرای Caddy
+</Card>
+<Card title="Nginx" href="/fa/docs/reverse-proxy/nginx">
+گواهی و پیکربندی Nginx
+</Card>
+<Card title="Traefik" href="/fa/docs/reverse-proxy/traefik">
+مسیرهای Traefik
+</Card>
+</Cards>
+
+</Section>
+
+<Section title="گام ۷: روش‌های ورود" description="Telegram، ‏Google، ‏Yandex و ایمیل" icon="LogIn">
+
+روش‌های ورود مشتری در داشبورد روشن می‌شوند: “Settings” (تنظیمات) ‏←‏ “Web cabinet” (ناحیهٔ کاربری)، کارت “Cabinet sign-in” (ورود به ناحیهٔ کاربری). هر روش راهنمای خود را دارد؛ نشانی‌هایی که باید نزد هر سرویس ثبت کنید در زیر آمده است.
+
+| روش | محل ثبت | نشانی |
+| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------ |
+| Telegram OAuth | ‎@BotFather ‏←‏ ربات ‏←‏ Login Widget: Add a Redirect URI | `https://cabinet.domain.com/login/callback/telegram` |
+|  | ‎@BotFather ‏←‏ ربات ‏←‏ Login Widget: Add a Trusted Origin | `https://cabinet.domain.com` |
+| Google | Google Cloud Console → Authorized redirect URIs | `https://cabinet.domain.com/login/callback/google` |
+| Yandex | Yandex OAuth → Redirect URI | `https://cabinet.domain.com/login/callback/yandex` |
+
+<Callout type="idea">
+ورود با ربات تلگرام به OAuth نیاز ندارد و فقط توکن ربات در “Settings” ‏←‏ “Telegram bot” (ربات تلگرام) کافی است. برای ورود با کد ایمیل، ایمیل را در همان زبانه و در کارت “Mail server” (سرور ایمیل) تنظیم کنید.
+</Callout>
+
+**Mini App.** برای باز شدن ناحیهٔ کاربری درون تلگرام، در ‎@BotFather ربات را انتخاب کنید ‏←‏ Mini Apps، گزینهٔ Main App را روشن کنید و نشانی `https://cabinet.domain.com` را بنویسید. همین نشانی را می‌توانید در Menu Button هم بگذارید تا ناحیهٔ کاربری از دکمهٔ منوی گفت‌وگوی ربات باز شود. درون تلگرام مشتری خودکار وارد می‌شود.
+
+<Callout type="warn">
+به‌جای `cabinet.domain.com` دامنهٔ ناحیهٔ کاربری خود را بنویسید.
+</Callout>
+
+</Section>
+
+<Section title="گام ۸: راهنمای اتصال" description="یک راهنما برای ناحیهٔ کاربری و صفحهٔ اشتراک" icon="BookOpen">
+
+راهنمای اتصال در داشبورد ویرایش می‌شود: “Settings” ‏←‏ “Web cabinet”، کارت “Connect guide” (راهنمای اتصال). صفحهٔ اشتراک Remnawave هم همین راهنما را نشان می‌دهد: هنگام ذخیره، ‏Remnashop برنامه‌ها را در پیکربندی متصل صفحهٔ اشتراک در پنل Remnawave می‌نویسد.
+
+* **راهنمای اصلی** به پیکربندی `Default` متصل است و به مشتریانی نشان داده می‌شود که اسکواد خارجی‌شان راهنمای جداگانه‌ای ندارد.
+* **راهنماهای دیگر** — منوی “⋯” کارت: “Create” (ساختن، پیکربندی تازه در پنل) یا “Link to a panel config” (اتصال به پیکربندی پنل، محتوای پیکربندی موجود یک بار کپی می‌شود). هر مشتری راهنمای اسکواد خارجی خود را می‌بیند: در پنل Remnawave برای اسکواد خارجی، پیکربندی صفحهٔ اشتراک را انتخاب کنید و اسکواد خارجی را در پلن تعیین کنید.
+* مرجع اصلی Remnashop است: برنامه‌هایی که مستقیم در پنل Remnawave ویرایش شوند، با ذخیرهٔ بعدی در Remnashop بازنویسی می‌شوند. اگر پیکربندی در پنل تغییر کرده باشد، کارت هشدار می‌دهد.
+
+<Callout type="warn">
+صفحهٔ اشتراک (`remnawave/subscription-page`) پیکربندی‌هایش را فقط هنگام اجرا می‌خواند. پس از ذخیره یا ساخت راهنما، کانتینر آن را دوباره راه‌اندازی کنید (در نصب استاندارد Remnawave: `docker compose restart remnawave-subscription-page`). مقدار پیش‌فرض `SUBPAGE_CONFIG_UUID` را تغییر ندهید؛ در غیر این صورت صفحهٔ اشتراک به همه یک پیکربندی نشان می‌دهد، در حالی که ناحیهٔ کاربری راهنما را بر اساس اسکواد انتخاب می‌کند.
+</Callout>
+
+<Callout type="idea">
+صفحهٔ اشتراک می‌تواند ظاهر ناحیهٔ کاربری را بگیرد؛ [صفحهٔ اشتراک](/fa/docs/getting-started/subscription-page) را ببینید.
+</Callout>
+
+</Section>
+
+<Section title="بررسی" description="ناحیهٔ کاربری روی دامنهٔ خود باز می‌شود" icon="CircleCheck">
+
+نشانی `https://cabinet.domain.com` را در مرورگر باز کنید؛ باید صفحهٔ ورود ناحیهٔ کاربری دیده شود. با یکی از روش‌های روشن وارد شوید.
+
+به‌روزرسانی ناحیهٔ کاربری در صفحهٔ [به‌روزرسانی](/fa/docs/getting-started/updating) توضیح داده شده است.
+
+</Section>

@@ -35,6 +35,16 @@ const texts: Record<string, UiText> = {
     outdated: 'Перевод может отставать от английской версии.',
     readEnglish: 'Читать на английском',
   },
+  fa: {
+    documentation: 'مستندات',
+    releases: 'نسخه‌ها',
+    fullChangelog: 'تاریخچهٔ کامل تغییرات',
+    backgroundOn: 'روشن کردن پویانمایی پس‌زمینه',
+    backgroundOff: 'خاموش کردن پویانمایی پس‌زمینه',
+    untranslated: 'این صفحه فقط به انگلیسی موجود است.',
+    outdated: 'این ترجمه ممکن است از نسخهٔ انگلیسی عقب‌تر باشد.',
+    readEnglish: 'خواندن به انگلیسی',
+  },
 };
 
 export function getUiText(lang: string): UiText {

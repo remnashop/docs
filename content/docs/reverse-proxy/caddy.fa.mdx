@@ -1,0 +1,188 @@
+---
+translatedFrom: '53ae3cd866a5'
+title: Caddy
+icon: Server
+---
+
+در این راهنما از Caddy به‌عنوان پروکسی معکوس برای دسترسی به Remnashop استفاده می‌کنیم. یک دامنه را به سرور اشاره می‌دهیم و Caddy را تنظیم می‌کنیم؛ گواهی‌ها را خود Caddy می‌گیرد.
+
+<Callout type="warn">
+برای ادامه به یک دامنهٔ ثبت‌شده نیاز دارید.
+</Callout>
+
+<Section title="روش نصب" description="محل اجرای Remnashop نسبت به پنل Remnawave" icon="Split">
+
+<MethodSwitch same="روی همان سرور" separate="روی سرورهای جدا" />
+
+<Method only="same">
+
+Caddy روی همان سرور پنل Remnawave اجرا می‌شود.
+
+<Callout type="error">
+Caddy باید از قبل روی سروری که پنل Remnawave و بخش‌های دیگر در آن اجرا می‌شوند نصب و تنظیم شده باشد.
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+Remnashop روی سرور جداگانه و بدون پنل Remnawave اجرا می‌شود. Caddy هم روی همین سرور نصب می‌شود.
+
+<Callout type="error">
+روی این سرور نباید پروکسی معکوس دیگری نصب باشد.
+</Callout>
+
+</Method>
+
+</Section>
+
+<Section title="اشاره دادن دامنه به سرور" description="رکورد A برای دامنهٔ Remnashop" icon="Globe">
+
+نشانی IP سرور خود را ببینید. نشانی ثابت IPv4 بهترین انتخاب است.
+
+اکنون دامنهٔ خود را به این نشانی اشاره دهید، برای نمونه `shop.domain.com` ‏←‏ `127.0.0.1`. این کار را در سرویس DNS (مانند Cloudflare یا Google Cloud) یا نزد ثبت‌کنندهٔ دامنه (مانند Namecheap) انجام دهید.
+
+در Cloudflare برای IPv4 رکورد A و برای IPv6 رکورد AAAA اضافه می‌کنید. وارد [حساب Cloudflare خود](https://dash.cloudflare.com/login) شوید و دامنه را انتخاب کنید. در ستون چپ `DNS` و سپس `Records` را باز کنید و `Create record` را بزنید.
+
+مقدار `Type` را `A` و مقدار `Name` را `@` بگذارید.
+
+<Callout type="idea">
+برای زیردامنه، نام آن را در فیلد `Name` بنویسید، برای نمونه `shop`.
+</Callout>
+
+نشانی IP سرور را در فیلد `IPv4 address` بنویسید و `Save` را بزنید. انتشار رکوردهای DNS کمی زمان می‌برد.
+
+<Callout type="idea">
+ابر زرد (دامنه از Cloudflare می‌گذرد) و ابر خاکستری (دامنه از Cloudflare نمی‌گذرد) رفتار متفاوتی دارند. اگر Cloudflare در منطقهٔ شما خوب کار می‌کند، گذراندن دامنه از آن انتخاب بهتری است.
+</Callout>
+
+![رکوردهای DNS در Cloudflare](/images/cloudflare-dns.webp)
+
+ظاهر سرویس‌های DNS دیگر فرق دارد، اما روش کار یکی است.
+
+</Section>
+
+<Section title="تنظیم Caddyfile" description="مسیرها به کانتینرهای Remnashop" icon="FileCode">
+
+<Method only="same">
+
+اگر Caddy از قبل تنظیم شده است، فقط یک بلوک سایت تازه به Caddyfile اضافه می‌کنید:
+
+```bash title="ویرایش Caddyfile"
+cd /opt/remnawave/caddy && nano Caddyfile
+```
+
+<Callout type="error">
+پیکربندی موجود را جایگزین نکنید؛ فقط بلوک سایت Remnashop را به آن اضافه کنید.
+</Callout>
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop:5000
+        }
+}
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="ساخت Caddyfile"
+mkdir -p /opt/remnashop/caddy && cd /opt/remnashop/caddy && nano Caddyfile
+```
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop:5000
+        }
+}
+:443 {
+    tls internal
+    respond 204
+}
+```
+
+</Method>
+
+<Callout type="warn">
+به‌جای `SHOP_DOMAIN` دامنهٔ Remnashop یعنی مقدار `APP_DOMAIN` را بنویسید.
+</Callout>
+
+<Callout type="idea">
+وب‌هوک‌های تلگرام به کانتینر `remnashop-telegram` و بقیه به `remnashop` می‌روند. توضیح بیشتر در [نمای کلی](/fa/docs/reverse-proxy).
+</Callout>
+
+</Section>
+
+<Section title="اجرای Caddy" description="اعمال پیکربندی" icon="Play">
+
+<Method only="same">
+
+```bash title="راه‌اندازی دوبارهٔ کانتینر Caddy"
+cd /opt/remnawave/caddy && docker compose down && docker compose up -d && docker compose logs -f
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="ساخت docker-compose.yml"
+cd /opt/remnashop/caddy && nano docker-compose.yml
+```
+
+```yaml title="docker-compose.yml"
+services:
+    caddy:
+        image: caddy:2.9
+        container_name: 'caddy'
+        hostname: caddy
+        restart: always
+        ports:
+            - '0.0.0.0:443:443'
+            - '0.0.0.0:80:80'
+        networks:
+            - remnawave-network
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile
+            - caddy-ssl-data:/data
+networks:
+    remnawave-network:
+        name: remnawave-network
+        driver: bridge
+        external: true
+volumes:
+    caddy-ssl-data:
+        driver: local
+        external: false
+        name: caddy-ssl-data
+```
+
+```bash title="اجرای Caddy"
+docker compose up -d && docker compose logs -f -t
+```
+
+</Method>
+
+</Section>
+
+<Section title="بررسی" description="داشبورد روی دامنه باز می‌شود" icon="CircleCheck">
+
+نشانی `https://shop.domain.com` را در مرورگر باز کنید؛ باید صفحهٔ داشبورد دیده شود. سپس به گام [نخستین ورود](/fa/docs/getting-started/installation#گام-۸-نخستین-ورود) برگردید و حساب مالک را بسازید.
+
+</Section>

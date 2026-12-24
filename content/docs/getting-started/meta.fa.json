@@ -1,0 +1,14 @@
+{
+  "title": "شروع کار",
+  "defaultOpen": true,
+  "pages": [
+    "requirements",
+    "installation",
+    "web-cabinet",
+    "subscription-page",
+    "environment",
+    "scaling",
+    "updating",
+    "rescue-cli"
+  ]
+}

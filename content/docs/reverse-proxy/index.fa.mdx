@@ -1,0 +1,62 @@
+---
+translatedFrom: '7f2e14cc9b6e'
+title: نمای کلی
+icon: Route
+---
+
+دسترسی به Remnashop از طریق پروکسی معکوس است: این پروکسی رمزگشایی TLS دامنهٔ شما را انجام می‌دهد و درخواست‌ها را به کانتینرهای Remnashop می‌فرستد.
+
+<Callout type="warn">
+Remnashop و بخش‌های آن زیر یک مسیر فرعی مانند `location /remnashop` یا `location /remnawave` کار نمی‌کنند.
+</Callout>
+
+<Callout type="error">
+هدایت پورت با SSH پشتیبانی نمی‌شود. از یکی از پروکسی‌های معکوس زیر استفاده کنید.
+</Callout>
+
+<Callout type="idea">
+برای ادامه به یک دامنهٔ ثبت‌شده نیاز دارید.
+</Callout>
+
+<Section title="پروکسی به کجا اشاره می‌کند" description="مسیرهای دامنهٔ APP_DOMAIN" icon="Split">
+
+Remnashop درخواست‌ها را در دو کانتینر می‌پذیرد. وب‌هوک‌های تلگرام به کانتینر ربات و بقیه به کانتینر اصلی می‌روند:
+
+| مسیر | کانتینر | کاربرد |
+| ------------------ | ------------------------- | -------------------------------------------------------- |
+| `/api/v1/telegram` | `remnashop-telegram:5001` | وب‌هوک‌های تلگرام |
+| `/` | `remnashop:5000` | داشبورد، ‏API، وب‌هوک‌های پرداخت و Remnawave |
+
+<Callout type="idea">
+نام‌های `remnashop` و `remnashop-telegram` فقط داخل شبکهٔ Docker شناخته می‌شوند. اگر پروکسی در Docker اجرا نمی‌شود، از `127.0.0.1:5000` و `127.0.0.1:5001` استفاده کنید.
+</Callout>
+
+<Callout type="idea">
+ناحیهٔ کاربری دامنهٔ جداگانه‌ای دارد که کامل به `remnashop-cabinet:80` فرستاده می‌شود؛ [ناحیهٔ کاربری](/fa/docs/getting-started/web-cabinet#گام-۶-پروکسی-معکوس) را ببینید.
+</Callout>
+
+<Callout type="warn" title="از ‎0.x می‌آیید؟">
+در نسخهٔ قدیمی همهٔ درخواست‌ها به `remnashop:5000` می‌رفت. این مسیر را نگه دارید و `/api/v1/telegram` ‏←‏ `remnashop-telegram:5001` را اضافه کنید؛ در غیر این صورت پیامی به ربات نمی‌رسد. در 0.7 تا 0.8 پورت `5001` برای پایگاه داده بود؛ اگر در قواعد قدیمی هست، حذفش کنید. روند کامل در [به‌روزرسانی](/fa/docs/getting-started/updating) آمده است.
+</Callout>
+
+</Section>
+
+<Section title="انتخاب پروکسی" description="هر کدام از این سه مناسب است" icon="Route">
+
+<Cards>
+  <Card title="Caddy" href="/fa/docs/reverse-proxy/caddy">
+    کوتاه‌ترین پیکربندی؛ انتخابی خوب برای شروع از صفر
+  </Card>
+  <Card title="Nginx" href="/fa/docs/reverse-proxy/nginx">
+    تنظیمات انعطاف‌پذیر؛ مناسب وقتی Nginx از قبل روی سرور اجرا می‌شود
+  </Card>
+  <Card title="Traefik" href="/fa/docs/reverse-proxy/traefik">
+    مسیریابی پویا؛ مناسب وقتی Traefik از قبل روی سرور اجرا می‌شود
+  </Card>
+</Cards>
+
+<Callout type="warn">
+اگر دامنه‌های شما از Cloudflare می‌گذرند (ابر نارنجی)، صفحهٔ [Cloudflare](/fa/docs/reverse-proxy/cloudflare) را هم انجام دهید؛ در غیر این صورت Remnashop به‌جای نشانی کلاینت‌ها نشانی Cloudflare را می‌بیند.
+</Callout>
+
+</Section>

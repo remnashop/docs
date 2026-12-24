@@ -1,0 +1,10 @@
+{
+  "title": "پروکسی معکوس",
+  "pages": [
+    "index",
+    "caddy",
+    "nginx",
+    "traefik",
+    "cloudflare"
+  ]
+}

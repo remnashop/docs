@@ -1,0 +1,193 @@
+---
+translatedFrom: 'e6aee4844051'
+title: صفحهٔ اشتراک
+icon: Smartphone
+---
+
+<Section title="صفحهٔ اشتراک" description="این صفحه چیست و به چه چیزی نیاز دارد" icon="Smartphone">
+
+[صفحهٔ اشتراک Remnashop](https://github.com/remnashop/subscription-page) ظاهر صفحهٔ اشتراک Remnawave را با ناحیهٔ کاربری هماهنگ می‌کند. مشتری آن را از لینک اشتراک خود باز می‌کند: وضعیت، ترافیک، تاریخ پایان، برنامه‌ها و مراحل اتصال.
+
+بک‌اند همان `remnawave/subscription-page` اصلی است: پیکربندی برنامه‌ها را بر اساس اسکواد خارجی مشتری انتخاب می‌کند، اشتراک را به برنامه‌های VPN می‌دهد و این صفحه را در مرورگر نشان می‌دهد. Remnashop فقط فرانت‌اند را جایگزین می‌کند.
+
+<Callout type="warn">
+به صفحهٔ اشتراک Remnawave نسخهٔ **8.0.1** و یک دامنهٔ جداگانه نیاز دارد: فایل‌های صفحه از `/assets` در ریشهٔ دامنه خوانده می‌شوند، پس زیر یک مسیر روی دامنهٔ پنل کار نمی‌کند.
+</Callout>
+
+<Callout type="idea">
+برنامه‌ها و مراحل اتصال از پیکربندی صفحهٔ اشتراک در پنل Remnawave می‌آیند. Remnashop آن‌ها را از راهنمای اتصال خود در آنجا می‌نویسد؛ صفحهٔ [ناحیهٔ کاربری](/fa/docs/getting-started/web-cabinet#گام-۸-راهنمای-اتصال) را ببینید.
+</Callout>
+
+</Section>
+
+<Section title="نصب" description="ایمیج آماده یا فقط فرانت‌اند" icon="Download">
+
+هر دو روش همان بک‌اند اصلی را با این صفحه اجرا می‌کنند و صفحه یکسان کار می‌کند؛ تفاوت در این است که هماهنگی نسخه‌ها بر عهدهٔ کیست.
+
+فایل compose را که `remnawave-subscription-page` را اجرا می‌کند باز کنید، برای نمونه:
+
+```bash title="ویرایش docker-compose.yml"
+cd /opt/remnawave/subscription && nano docker-compose.yml
+```
+
+<Tabs items={['Image', 'Frontend only']}>
+<Tab value="Image">
+
+ایمیج اصلی که این صفحه درون آن قرار دارد. هر نسخه با یک نسخهٔ مشخص بک‌اند ساخته و آزمایش می‌شود. ایمیج سرویس را عوض کنید:
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: ghcr.io/remnashop/subscription-page:latest
+```
+
+</Tab>
+<Tab value="Frontend only">
+
+ایمیج اصلی می‌ماند و این صفحه روی فرانت‌اند آن mount می‌شود. بایگانی را از [Releases](https://github.com/remnashop/subscription-page/releases) بگیرید و کنار فایل compose باز کنید:
+
+```bash title="دریافت صفحه"
+curl -L -o remnashop-subpage.zip \
+  https://github.com/remnashop/subscription-page/releases/download/v1.0.0/remnashop-subpage-v1.0.0.zip
+rm -rf remnashop-subpage && unzip -q remnashop-subpage.zip -d remnashop-subpage && rm remnashop-subpage.zip
+```
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: remnawave/subscription-page:8.0.1
+    volumes:
+      - ./remnashop-subpage:/opt/app/frontend:ro
+```
+
+<Callout type="warn">
+نسخهٔ ایمیج اصلی را خودتان نگه می‌دارید: صفحه به داده‌هایی که بک‌اند آن می‌دهد وابسته است. فقط وقتی به `remnawave/subscription-page` تازه‌تر بروید که در یکی از نسخه‌های این صفحه نوشته شده باشد با آن آزمایش شده است.
+</Callout>
+
+</Tab>
+</Tabs>
+
+```bash title="اعمال تغییرات"
+docker compose up -d
+```
+
+برای بازگشت به صفحهٔ اصلی، ایمیج قبلی را برگردانید یا خط `volumes` را حذف کنید و دوباره `docker compose up -d` را اجرا کنید.
+
+</Section>
+
+<Section title="پیکربندی" description="لینک‌ها و ظاهر در remnashop.json" icon="FileCog">
+
+صفحه به‌طور پیش‌فرض عنوان، لوگو و لینک پشتیبانی را از برندسازی پیکربندی صفحهٔ اشتراک در پنل Remnawave می‌گیرد. Remnashop هر بار که راهنمای اتصال ذخیره شود آن‌ها را خودش در آنجا می‌نویسد: نام و لوگوی ناحیهٔ کاربری از “Settings” (تنظیمات) ‏←‏ “Appearance” (ظاهر) و لینک پشتیبانی از تنظیمات فروشگاه (“Support on Telegram” (پشتیبانی در تلگرام) یا “Support in the browser” (پشتیبانی در مرورگر)). فیلدی که در فروشگاه خالی باشد، مقدار پنل را نگه می‌دارد.
+
+بقیهٔ تنظیمات در فایل `remnashop.json` است. همهٔ کلیدها اختیاری‌اند:
+
+```json title="remnashop.json"
+{
+  "cabinetUrl": "https://cabinet.domain.com",
+  "renewUrl": "https://cabinet.domain.com/purchase",
+  "botUrl": "https://t.me/your_bot",
+  "supportUrl": "https://t.me/your_support",
+  "appearance": {
+    "brandName": "My VPN",
+    "logoUrl": "https://domain.com/logo.svg",
+    "faviconUrl": "https://domain.com/favicon.png",
+    "themeColor": "#12101a",
+    "primaryColor": "#22d3ee",
+    "backgroundMode": "ANIMATED",
+    "shaderBase": "#12101a",
+    "shaderTones": ["#172028", null, null],
+    "themeColors": { "foreground": "#e8ecfb", "tint": "#ffffff" },
+    "customCss": ":root { --radius-card: 24px; }"
+  }
+}
+```
+
+| کلید | وظیفه |
+| --- | ------------ |
+| `cabinetUrl` | نشانی ناحیهٔ کاربری. دکمهٔ ناحیهٔ کاربری را اضافه می‌کند و صفحه از طریق آن ظاهر فروشگاه (نام، لوگو، رنگ اصلی، پس‌زمینه، رنگ‌های رابط و CSS سفارشی از “Settings” ‏←‏ “Appearance” ‏←‏ “Web cabinet” (ناحیهٔ کاربری)) و لینک پشتیبانی را می‌گیرد. مشتریان فقط نشانی عمومی ناحیهٔ کاربری را می‌بینند، نه نشانی داشبورد را. |
+| `renewUrl` | دکمهٔ تمدید برای اشتراک پایان‌یافته یا محدودشده. اگر تنظیم نشود، صفحهٔ خرید ناحیهٔ کاربری (`cabinetUrl` + `/purchase`) و بدون ناحیهٔ کاربری، ربات باز می‌شود. |
+| `botUrl` | لینک ربات: اگر `cabinetUrl` تنظیم نشده باشد در بالای صفحه و در غیر این صورت زیر دکمه‌های اصلی. بدون آن، ربات نشان داده نمی‌شود. |
+| `supportUrl` | دکمهٔ پشتیبانی در بالای صفحه. بدون آن، لینک پشتیبانی فروشگاه و سپس لینک پیکربندی پنل به کار می‌رود. |
+| `appearance` | همان تنظیمات ظاهر به‌صورت دستی؛ هر مقداری که اینجا بنویسید بر مقدار ناحیهٔ کاربری مقدم است. لوگوها به‌ترتیب امتحان می‌شوند (لوگوی شما، لوگوی ناحیهٔ کاربری، لوگوی پیکربندی پنل) تا یکی بارگذاری شود. رنگ، لینک یا مقدار نامعتبر نادیده گرفته می‌شود. رنگ‌های `themeColors` یکی‌یکی جایگزین می‌شوند: رنگی که اینجا بنویسید بر رنگ هم‌نام در ناحیهٔ کاربری مقدم است و بقیه بدون تغییر می‌مانند. `shaderEnabled` از نسخه‌های قبلی هنوز کار می‌کند: `true` یعنی متحرک و `false` یعنی رنگ یکدست. |
+
+<Tabs items={['Image', 'Frontend only']}>
+<Tab value="Image">
+
+فایل `remnashop.json` را کنار فایل compose بسازید و mount کنید:
+
+```yaml title="docker-compose.yml"
+services:
+  remnawave-subscription-page:
+    image: ghcr.io/remnashop/subscription-page:latest
+    volumes:
+      - ./remnashop.json:/opt/app/frontend/assets/remnashop.json:ro
+```
+
+</Tab>
+<Tab value="Frontend only">
+
+فایل را در پوشهٔ بازشده بسازید: `remnashop-subpage/assets/remnashop.json`. پیش از به‌روزرسانی یک نسخه از آن نگه دارید؛ کل پوشه جایگزین می‌شود.
+
+</Tab>
+</Tabs>
+
+```bash title="اعمال تغییرات"
+docker compose up -d
+```
+
+<Callout type="warn">
+با تنظیم `cabinetUrl`، مرورگر مشتری از دامنهٔ صفحهٔ اشتراک به ناحیهٔ کاربری درخواست می‌فرستد. این دامنه را در فایل `.env` در Remnashop به `APP_ORIGINS` اضافه کنید (همراه با پروتکل و جداشده با ویرگول انگلیسی از موارد قبلی)، برای نمونه `APP_ORIGINS=https://sub.domain.com`، و Remnashop را دوباره راه‌اندازی کنید. در غیر این صورت مرورگر درخواست را رد می‌کند و صفحه با ظاهر پیش‌فرض می‌ماند.
+</Callout>
+
+<Callout type="idea">
+مرورگری که قبلاً ظاهر ناحیهٔ کاربری را دیده، آن را بی‌درنگ نشان می‌دهد و در پس‌زمینه تازه می‌کند؛ بازدید نخست حداکثر 2 ثانیه منتظر ناحیهٔ کاربری می‌ماند. وقتی ناحیهٔ کاربری در دسترس نباشد، مشتری قبلی ظاهر و راه‌های تماس آخرین بازدیدش را می‌بیند.
+</Callout>
+
+<Callout type="warn">
+وقتی “Service availability” (دسترسی به سرویس) روی “Closed” (بسته) باشد، صفحه دکمه‌های ربات، ناحیهٔ کاربری و تمدید را پنهان می‌کند (حتی دکمه‌هایی که در `remnashop.json` تنظیم شده‌اند) و پشتیبانی را نگه می‌دارد. اگر پرداخت‌ها خاموش باشند، فقط تمدید پنهان می‌شود.
+</Callout>
+
+</Section>
+
+<Section title="ظاهر ناحیهٔ کاربری" description="پس‌زمینه، رنگ‌های رابط و CSS سفارشی" icon="Palette">
+
+صفحهٔ اشتراک از ظاهر ناحیهٔ کاربری پیروی می‌کند (“Settings” ‏←‏ “Appearance” ‏←‏ “Web cabinet”). برای این کار Remnashop نسخهٔ 1.3 یا تازه‌تر و صفحهٔ اشتراک نسخهٔ 1.1 یا تازه‌تر لازم است؛ با Remnashop قدیمی‌تر، صفحه مانند قبل فقط رنگ اصلی و شیدر را نشان می‌دهد.
+
+- **پس‌زمینه** (`backgroundMode`): “Animated” (متحرک، `ANIMATED`)، “Gradient” (گرادیان، `STATIC`) یا “Solid” (یکدست، `SOLID`). حالت “Gradient” همان گرادیان را بدون حرکت نشان می‌دهد و “Solid” پس‌زمینه را بدون شیدر با رنگ پایه پر می‌کند. رنگ پس‌زمینه، رنگ نوار مرورگر را هم تعیین می‌کند، مگر اینکه `themeColor` نوشته شده باشد.
+- **رنگ‌های رابط** (`themeColors`، در بخش “Advanced settings” (تنظیمات پیشرفته)): رنگ‌های هم‌نام با ناحیهٔ کاربری اعمال می‌شوند: `foreground`، `muted-foreground`، `surface`، `popover`، `border`، `glass-border`، `tint`، `well`، `success`، `warning`، `error`. مقدار به شکل `#RRGGBB` یا `#RRGGBBAA` است.
+- **CSS سفارشی** (`customCss`، در بخش “Advanced settings”): صفحهٔ اشتراک ساختار HTML خودش را دارد؛ پس از CSS ناحیهٔ کاربری فقط متغیرهایی گرفته می‌شوند که در این صفحه وجود دارند و در قاعده‌ای برای `:root` یا `html` نوشته شده‌اند: رنگ‌های بالا به شکل `--color-<name>` و همچنین `--color-primary`، `--color-primary-hover`، `--color-primary-foreground`، `--color-accent` و `--radius-card`. انتخابگرها و ویژگی‌های دیگر، قاعده‌های داخل `@media`، `@import` و مقدارهای دارای `url()` اعمال نمی‌شوند.
+
+وقتی “Advanced settings” در ظاهر ناحیهٔ کاربری خاموش باشد، رنگ‌های رابط و CSS روی صفحهٔ اشتراک هم اعمال نمی‌شوند. مقدارهای `remnashop.json` از همین بررسی‌ها می‌گذرند.
+
+</Section>
+
+<Section title="به‌روزرسانی" description="نسخهٔ تازهٔ صفحه" icon="RefreshCw">
+
+<Tabs items={['Image', 'Frontend only']}>
+<Tab value="Image">
+
+ایمیج تازه را دریافت و کانتینر را دوباره راه‌اندازی کنید:
+
+```bash title="به‌روزرسانی و راه‌اندازی دوباره"
+docker compose pull && docker compose up -d
+```
+
+</Tab>
+<Tab value="Frontend only">
+
+بایگانی نسخهٔ تازه را از [Releases](https://github.com/remnashop/subscription-page/releases) بگیرید، پوشه را جایگزین کنید، `remnashop.json` را به آن برگردانید و سپس `docker compose up -d` را اجرا کنید.
+
+</Tab>
+</Tabs>
+
+<Callout type="warn">
+صفحهٔ اشتراک پیکربندی‌های پنل را فقط هنگام اجرا می‌خواند. پس از ذخیرهٔ راهنمای اتصال در Remnashop، کانتینر آن را دوباره راه‌اندازی کنید: `docker compose restart remnawave-subscription-page`.
+</Callout>
+
+</Section>
+
+<Section title="بررسی" description="صفحه از لینک اشتراک باز می‌شود" icon="CircleCheck">
+
+لینک اشتراک یکی از مشتریان را در مرورگر باز کنید؛ باید صفحه‌ای هم‌شکل ناحیهٔ کاربری با اشتراک او و راهنمای اتصال باز شود.
+
+</Section>
