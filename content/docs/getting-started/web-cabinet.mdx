@@ -287,7 +287,7 @@ The subscription page can take the cabinet's style — see [subscription page](/
 
 <Section title="Step 9: Your own texts and languages" description="Optional step" icon="Languages">
 
-You can replace the web cabinet's interface texts with your own and add a new language. The files with the texts go into a `locales` folder next to `docker-compose.yml`. Available from web cabinet 1.4.
+You can replace the web cabinet's interface texts with your own and add a new language. The files with the texts go into a `locales` folder next to `docker-compose.yml`. Available from web cabinet 1.3.1.
 
 Create the folder:
 
@@ -295,7 +295,7 @@ Create the folder:
 mkdir -p /opt/remnashop/cabinet/locales && cd /opt/remnashop/cabinet
 ```
 
-Mount it in `docker-compose.yml`: uncomment the `volumes` lines or, if the file was downloaded before version 1.4, add them to the `remnashop-cabinet` service:
+Mount it in `docker-compose.yml`: uncomment the `volumes` lines or, if the file was downloaded before version 1.3.1, add them to the `remnashop-cabinet` service:
 
 ```yaml title="docker-compose.yml"
 services:
