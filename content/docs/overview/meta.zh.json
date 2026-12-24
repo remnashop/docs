@@ -1,0 +1,9 @@
+{
+  "title": "概览",
+  "defaultOpen": true,
+  "pages": [
+    "introduction",
+    "whats-new",
+    "support"
+  ]
+}

@@ -1,0 +1,250 @@
+---
+translatedFrom: 'de700a36ccf7'
+title: 介绍
+icon: BookOpen
+---
+
+import { Download, ListChecks, MessagesSquare } from 'lucide-react';
+
+<Section title="关于 Remnashop" description="它是什么以及如何工作" icon="Info">
+
+Remnashop 是一个基于 [Remnawave](https://github.com/remnawave) 的现成 VPN 订阅销售平台。客户在 Telegram 机器人或用户中心购买和续订订阅，您则在管理后台中管理一切。平台免费，以 MIT 许可证开源，通过 Docker 运行在您自己的服务器上。
+
+Telegram 机器人和用户中心可以同时使用，也可以单独使用。Remnashop 不收取销售佣金，您只需向支付网关付费。所有数据都保存在您的数据库中：机器人 token、支付网关密钥和 OAuth
+密钥均经过加密。
+
+您需要一个正在运行的 Remnawave 面板和一台装有 Docker 的服务器，见[系统要求](/zh/docs/getting-started/requirements)。管理后台界面目前只有英语和俄语，因此本文档中的按钮和菜单名称保留英文。
+
+</Section>
+
+<Accordions title="功能" description="Remnashop 能做什么" icon="LayoutGrid">
+
+<Accordion title="数据分析" icon="ChartColumn">
+- 首页：时段收入、订阅状态、在线用户和最近付款。
+- 节点、国家和客户端应用。
+- 与上一时段对比的关键指标：收入、MRR、ARPPU、新付费用户、转化率和流失率。
+- 新客户漏斗：注册、连接 VPN、首次付款和再次付款，也可按来源查看。
+- 按日、周、月统计的收入，区分新订阅、续订和更换套餐，并可按套餐和时长查看；平均订单金额和退款。
+- 各支付网关的付款成功率。
+- LTV：平均值和中位数、分布、按首个套餐和来源统计、付费最多的用户。
+- 留存：留存曲线、按首次付款月份划分的群组、每月流失率、未来 30 天内到期的订阅。
+- 试用：付费转化率、客户在第几天购买以及试用后选择的套餐。
+- 获客来源、推荐计划的回报和排名靠前的推荐人。
+- 优惠码效果以及按奖励类型统计的激活数。
+</Accordion>
+
+<Accordion title="套餐" icon="Package">
+- 流量限制、设备限制、两者兼有或不限。
+- 任意时长，包括永久；拖动即可调整套餐顺序。
+- 每种时长下显示每月价格和节省金额。
+- 适用对象：所有人、新用户、老用户、受邀用户、指定的 Telegram ID 和邮箱列表，或仅限直达链接。
+- 每个套餐可设置内部和外部小队（squad）。
+- 带开始和结束日期的套餐折扣。
+- “Popular”（热门） 和 “Best value”（最超值） 标记，以及高级表情图标。
+- 付费、免费或永久的试用套餐；免费的普通套餐。
+- 可以单独关闭续订，而不影响套餐销售。
+- 套餐名称可翻译，说明中可使用高级表情。
+- 订阅附加项：额外流量和设备。
+- 可按套餐允许或禁止使用奖励天数和优惠码。
+</Accordion>
+
+<Accordion title="价格与货币" icon="Coins">
+- 卢布、美元和 Telegram Stars。
+- 带汇率、取整和最低金额的基准货币。
+- 价格矩阵，可为套餐和附加项按货币单独定价。
+- 附加项按天和按 GB 计价。
+- 批量调整价格，并可预览变更。
+</Accordion>
+
+<Accordion title="订阅" icon="Layers">
+- 购买、续订和更换套餐；可限制每位用户的有效订阅数，也可不限。
+- 与 Remnawave 双向同步：从面板拉取或向面板推送数据，可针对单个或全部订阅，并预览差异。
+- 发放、更换套餐、启用和停用、重置流量、重新生成链接、小队和删除。
+- 付费订阅到期后的宽限期，以及停用过期超过设定天数的订阅。
+- 更换套餐时按每个周期的实付价格折算余额；可以关闭。
+- 切断访问权限时，会立即断开现有连接。
+- 从面板导入，并创建缺少的客户。
+- 用户可以自行重置设备（逐个或全部）和订阅链接，两次重置的间隔可设置。
+</Accordion>
+
+<Accordion title="优惠码" icon="Ticket">
+- 奖励：额外天数、流量或设备、免费订阅、个人折扣或购买折扣。
+- 有效期、激活次数上限和可重复使用的优惠码。
+- 适用对象：所有人、新用户、老用户、受邀用户或指定列表；可限定套餐。
+- 汇总：有效优惠码、激活数、发放的天数和订阅、折扣订单。
+- 优惠码卡片：使用次数与上限，以及已激活的用户列表。
+- 分析：从激活到付款的转化率、激活用户带来的收入和折扣总额。
+</Accordion>
+
+<Accordion title="折扣与忠诚度" icon="BadgePercent">
+- 个人折扣、一次性购买折扣和忠诚度折扣，以最大的一项为准。
+- 套餐折扣可与个人折扣叠加：个人折扣按已降价后的价格计算。
+- 忠诚度计划：按累计付款划分等级、以月为单位的统计周期、起始日期、排除个别客户。
+</Accordion>
+
+<Accordion title="推荐计划" icon="Share2">
+- 最多三级推荐链。
+- 奖励：用于续订的奖励天数或积分，可为固定值或付款的百分比。
+- 按首次付款或每次付款发放。
+- 受邀用户通过链接注册时可获得奖励。
+- 通过客服提取积分，可调整积分和奖励天数。
+- 管理员可关联和解除受邀用户，并为以往付款补发奖励。
+- 同一推荐码同时提供机器人和用户中心链接；推荐码可以重置。
+- 每位推荐人的受邀用户带来的收入。
+</Accordion>
+
+<Accordion title="支付系统" icon="CreditCard">
+- 网关：Telegram Stars, YooKassa, YooMoney, Cryptomus, Heleket, CryptoPay (CryptoBot), FreeKassa, MulenPay, PayMaster, Platega, RoboKassa, UrlPay, WATA, Valutix, RollyPay, AntiloPay, PayPalych, RioPay, AuraPay, SeverPay, Lava, CloudPayments, PayPear, cisPay, 2328.io, ReCrypto。
+- 启用、显示顺序（拖动调整）和测试付款；每个网关可选渠道：机器人、用户中心或两者。
+- 推荐付款方式：在机器人和用户中心中突出显示并排在首位。
+- 可为某个网关或单个 YooKassa 付款方式设置百分比加价；客户会看到每种方式的最终价格。
+- YooKassa 自动续订：经客户单独同意后保存银行卡，可随时关闭。
+- 机器人和用户中心可使用不同的 YooKassa 商户。
+- 为未付款的交易手动发放订阅。
+- 等候名单：支付关闭期间，待重新开启后会通知客户。
+- 在管理后台中为 Telegram Stars 和 YooKassa 退款。
+</Accordion>
+
+<Accordion title="交易" icon="Receipt">
+- 交易列表，支持搜索并按状态、网关、购买类型和日期筛选。
+- 所选交易的汇总。
+- 包含全部详情的交易卡片。
+</Accordion>
+
+<Accordion title="群发" icon="Megaphone">
+- 按条件筛选受众（订阅、套餐、到期时间、付款、语言、来源、注册日期），或选择指定客户。
+- 图片、视频、GIF 和文档；按钮可包含链接、优惠码，或跳转到菜单或机器人的某个板块。
+- 发布到 Telegram 频道。
+- 发送到 Telegram、邮箱或两者；邮件使用单独的 HTML，可带图片。
+- 邮件通过您的 SMTP 服务器发送，可为群发单独设置配置和发送速率。
+- 营销邮件带有一键退订链接。
+- 预览、测试发送和定时发送。
+- 取消、重试失败的发送和撤回已发送的消息。
+- 复制群发、“Close”（关闭） 按钮以及分享推荐链接的按钮。
+</Accordion>
+
+<Accordion title="机器人编辑器" icon="LayoutList">
+- 窗口编辑器：内容、按钮和导航、自定义窗口。
+- 操作、导航和链接按钮，共三种样式。
+- 可按窗口和语言设置横幅。
+- Telegram 高级表情包。
+- 机器人命令及其顺序。
+- 使用前的条件：接受规则、加入频道。
+- 仅对工作人员或仅对所有者显示的按钮。
+- 通过链接打开机器人的各个板块。
+- 窗口的导入和导出。
+</Accordion>
+
+<Accordion title="语言" icon="Languages">
+- 内置俄语和英语翻译；机器人文本、通知和邮件可添加其他语言。
+- 管理后台中的文本编辑器：消息、通知和错误提示。
+- 翻译的导入、导出和重置。
+</Accordion>
+
+<Accordion title="用户中心" icon="Globe">
+- 在浏览器中或作为 Telegram Mini App 打开。
+- 登录验证码：Cloudflare Turnstile 或 hCaptcha。
+- 在管理后台中编辑并按外部小队显示的连接指南；Remnawave 订阅页显示相同的指南。
+- 可按需要求填写邮箱。
+- 可作为应用（PWA）安装，并使用您的品牌。
+- 风格一致的 Remnawave 订阅页，即[独立的前端](/zh/docs/getting-started/subscription-page)。
+- 通过 Telegram（在 Mini App 中或在机器人中确认）、Yandex、Google 或邮箱验证码登录。
+- 客户会收到新设备登录的通知。
+- 一个账户可有多种登录方式：Telegram、邮箱、Google 和 Yandex；如果某种方式已被其他账户使用，确认后会合并两个账户。
+- 供支付服务商或银行审核网站的访问权限：带用户名和密码的独立账户，有效期 30 天。
+- 购买和续订、优惠码、可自定义名称的设备、推荐计划和个人资料。
+</Accordion>
+
+<Accordion title="客户通知" icon="BellRing">
+- 购买、续订和更换套餐、附加项、管理员发放的订阅以及退款。
+- 订阅即将到期或已到期、流量用完、订阅尚未连接 VPN。
+- 推荐奖励，以及优惠码折扣即将结束。
+- 因使用 BT 下载而被封禁。
+- 有 Telegram 的客户在机器人中收到通知，其他客户通过邮件收到；与资金和安全有关的消息会同时发送到两处。
+- 文本可在管理后台中编辑。
+</Accordion>
+
+<Accordion title="法律文件" icon="Scale">
+- 公开要约、使用条款、隐私政策和自动续订条款。
+- 每种语言有单独的文本和修订历史，并可为机器人或用户中心设置不同版本。
+- 在机器人和用户中心中的显示可分别设置。
+- 接受记录：在付款时和首次登录用户中心时记录，文件更改后需重新接受。
+- 在机器人中：`/terms` 命令和主菜单按钮。
+</Accordion>
+
+<Accordion title="访问与安全" icon="ShieldCheck">
+- 模式：对所有人开放、仅限邀请或维护关闭；注册和支付可单独开关。
+- 使用密码、通行密钥（passkey）、Telegram、GitHub 或 OpenID Connect (SSO) 登录管理后台。
+- 可配置权限的管理员。
+- IP 白名单、活动会话、登录失败和疑似会话被盗的提醒。
+- 可自选权限和有效期的 API token。
+- API 文档（Swagger 和 ReDoc）从管理后台凭一次性票据打开。
+</Accordion>
+
+<Accordion title="用户" icon="UserPen">
+- 用户卡片：订阅、交易、推荐和优惠码。
+- 封禁、删除、折扣、隐藏加价、绑定 Telegram ID 和结束会话。
+- 重置客户的机器人菜单。
+- 合并账户。
+- 按姓名、用户名、邮箱、Telegram ID 和用户 ID 搜索。
+</Accordion>
+
+<Accordion title="黑名单" icon="Ban">
+- 按 Telegram ID 和邮箱封禁。
+- 自动同步的外部名单。
+- 已注册用户中的匹配项和批量解封。
+</Accordion>
+
+<Accordion title="广告链接" icon="Link2">
+- 同一链接适用于机器人和用户中心；每个渠道都有链接和二维码。
+- 自定义或自动生成的代码、以卢布、美元或 Stars 计的投放成本和备注。
+- 统计：注册、试用、购买、转化率、收入、支出、CPA 和 ROI。
+- 按日统计的注册数，区分机器人和用户中心。
+- 通过链接而来的用户列表，并标明是否购买。
+- 合作伙伴从所带来客户的付款中获得的分成，以及支付报告。
+- 通过链接应用的优惠码。
+- 暂停链接并保留统计数据。
+- 用户卡片会显示用户来自哪个链接。
+</Accordion>
+
+<Accordion title="通知" icon="Bell">
+- 首页上的 “Needs attention”（需要关注）：离线节点、支付错误、备份失败、已付款但未发放的订阅、卡住的付款。
+- 渠道：管理后台、Web Push 和 Telegram。
+- 每位管理员可选择接收哪些通知以及接收渠道。
+- 商店日报，以及 SMTP、事件队列或网关故障时的提醒。
+- 事件日志。
+</Accordion>
+
+<Accordion title="维护" icon="Wrench">
+- 数据库和媒体文件的备份。
+- 带副本轮换的定时备份和手动备份。
+- 在管理后台中下载和删除已完成的备份。
+- 通过 CLI 恢复备份。
+- 通过 CLI 进行紧急访问：重置所有者访问、重新启用密码登录和重置加密数据。
+- 应用进程和服务器的运行状况。
+- Telegram 机器人的状态和日志、从管理后台重启、用于访问 Telegram 的代理。
+- api 和 worker 进程的 Prometheus 指标。
+- Remnashop 和用户中心的版本及更新检查。
+</Accordion>
+
+<Accordion title="外观" icon="Palette">
+- 品牌名称、主题色、Logo、网站图标和应用图标。
+- 商店的时区，用于计算天数。
+- 可自定义配色的着色器背景，可以关闭。
+</Accordion>
+
+</Accordions>
+
+## 从哪里开始
+
+<Cards>
+<Card icon={<ListChecks />} title="系统要求" href="/zh/docs/getting-started/requirements">
+安装前需要准备什么
+</Card>
+<Card icon={<Download />} title="安装" href="/zh/docs/getting-started/installation">
+在服务器上部署
+</Card>
+<Card icon={<MessagesSquare />} title="Telegram 群组" href="https://t.me/remna_shop" external>
+提问与讨论
+</Card>
+</Cards>

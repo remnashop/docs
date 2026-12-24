@@ -1,0 +1,55 @@
+---
+translatedFrom: '97580bcabaf4'
+title: 系统要求
+icon: ListChecks
+---
+
+<Section title="版本兼容性" description="各 Remnashop 版本对应的 Remnawave、用户中心和订阅页版本" icon="Network">
+
+| Remnashop | Remnawave | 用户中心 | 订阅页 |
+| ----------------- | ----------------- | ----------- | ----------------- |
+| `1.3.x` | `3.x.x` | `1.3.x` | `1.1.x` |
+| `1.2.x` | `3.x.x` | `1.2.x` | `1.0.x` |
+| `1.1.x` | `3.x.x` | `1.1.x` | `1.0.x` |
+| `1.0.x` | `3.x.x` | `1.0.x` | `1.0.x` |
+| `0.7.4` – `0.8.2` | `2.7.x` | — | — |
+| `0.7.0` – `0.7.3` | `2.6.x` | — | — |
+| `0.6.6` | `2.3.2` – `2.5.7` | — | — |
+
+</Section>
+
+<Section title="Remnashop 服务器" description="最低与推荐配置" icon="Cpu">
+
+* **操作系统**：Ubuntu 或 Debian
+* **内存**：最低 2 GB，推荐 4 GB
+* **CPU**：最低 2 核，推荐 4 核
+* **SSD**：20 GB 或以上
+
+<Callout type="warn">
+如果 Remnashop 与 Remnawave 面板运行在同一台服务器上，两者的要求需要相加：请在此基础上加上[面板的要求](https://docs.rw/install/requirements/)。两者合计最低为 4 GB 内存、4 个 CPU 核心和 40 GB SSD。
+</Callout>
+
+</Section>
+
+<Section title="用户中心服务器" description="最低配置" icon="Globe">
+
+* **操作系统**：Ubuntu 或 Debian
+* **内存**：最低 512 MB
+* **CPU**：最低 1 核
+* **SSD**：5 GB 或以上
+
+<Callout type="idea">
+用户中心是一个轻量的 nginx 容器，包含静态文件和 API 代理，因此可以与 Remnashop 运行在同一台服务器上。
+</Callout>
+
+</Section>
+
+<Section title="软件" description="开始前需要安装的软件" icon="Container">
+
+Remnashop 需要 Docker 及 Docker Compose 插件。
+
+```bash title="使用官方脚本安装 Docker"
+sudo curl -fsSL https://get.docker.com | sh
+```
+
+</Section>

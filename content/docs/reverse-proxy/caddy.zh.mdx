@@ -1,0 +1,188 @@
+---
+translatedFrom: '53ae3cd866a5'
+title: Caddy
+icon: Server
+---
+
+本指南使用 Caddy 作为访问 Remnashop 的反向代理。我们将把域名指向服务器并配置 Caddy，证书由 Caddy 自动签发。
+
+<Callout type="warn">
+继续之前，您需要一个已注册的域名。
+</Callout>
+
+<Section title="安装方式" description="Remnashop 相对于 Remnawave 面板的运行位置" icon="Split">
+
+<MethodSwitch same="同一台服务器" separate="不同服务器" />
+
+<Method only="same">
+
+Caddy 与 Remnawave 面板运行在同一台服务器上。
+
+<Callout type="error">
+运行 Remnawave 面板和其他组件的服务器上必须已安装并配置好 Caddy。
+</Callout>
+
+</Method>
+
+<Method only="separate">
+
+Remnashop 运行在独立的服务器上，旁边没有 Remnawave 面板。Caddy 也安装在这台服务器上。
+
+<Callout type="error">
+这台服务器上不能安装其他反向代理。
+</Callout>
+
+</Method>
+
+</Section>
+
+<Section title="将域名指向服务器" description="Remnashop 域名的 A 记录" icon="Globe">
+
+查看服务器的 IP 地址。最好使用静态 IPv4 地址。
+
+然后将域名指向该地址，例如 `shop.domain.com` → `127.0.0.1`。可以在 DNS 服务商（如 Cloudflare、Google Cloud）或域名注册商（如 Namecheap）处设置。
+
+在 Cloudflare 中，IPv4 使用 A 记录，IPv6 使用 AAAA 记录。登录[您的 Cloudflare 账户](https://dash.cloudflare.com/login)并选择域名。在左侧打开 `DNS`，再打开 `Records`，然后点击 `Create record`。
+
+将 `Type` 设为 `A`，将 `Name` 设为 `@`。
+
+<Callout type="idea">
+如果使用子域名，请在 `Name` 字段中填写它的名称，例如 `shop`。
+</Callout>
+
+在 `IPv4 address` 字段中填写服务器的 IP 地址，然后点击 `Save`。DNS 记录需要一段时间才能生效。
+
+<Callout type="idea">
+黄色云朵（域名经过 Cloudflare 代理）和灰色云朵（不经过代理）的行为不同。如果 Cloudflare 在您所在的地区运行良好，建议通过它代理。
+</Callout>
+
+![Cloudflare DNS 记录](/images/cloudflare-dns.webp)
+
+其他 DNS 服务商的界面有所不同，但步骤相同。
+
+</Section>
+
+<Section title="配置 Caddyfile" description="到 Remnashop 容器的路由" icon="FileCode">
+
+<Method only="same">
+
+如果 Caddy 已配置好，只需在 Caddyfile 中添加一个新的站点块：
+
+```bash title="编辑 Caddyfile"
+cd /opt/remnawave/caddy && nano Caddyfile
+```
+
+<Callout type="error">
+不要替换现有配置，只需将 Remnashop 的站点块添加进去。
+</Callout>
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop:5000
+        }
+}
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="创建 Caddyfile"
+mkdir -p /opt/remnashop/caddy && cd /opt/remnashop/caddy && nano Caddyfile
+```
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop:5000
+        }
+}
+:443 {
+    tls internal
+    respond 204
+}
+```
+
+</Method>
+
+<Callout type="warn">
+将 `SHOP_DOMAIN` 替换为 Remnashop 的域名，即 `APP_DOMAIN` 的值。
+</Callout>
+
+<Callout type="idea">
+Telegram webhook 转发到 `remnashop-telegram` 容器，其余请求转发到 `remnashop`。详见[概览](/zh/docs/reverse-proxy)。
+</Callout>
+
+</Section>
+
+<Section title="启动 Caddy" description="应用配置" icon="Play">
+
+<Method only="same">
+
+```bash title="重启 Caddy 容器"
+cd /opt/remnawave/caddy && docker compose down && docker compose up -d && docker compose logs -f
+```
+
+</Method>
+
+<Method only="separate">
+
+```bash title="创建 docker-compose.yml"
+cd /opt/remnashop/caddy && nano docker-compose.yml
+```
+
+```yaml title="docker-compose.yml"
+services:
+    caddy:
+        image: caddy:2.9
+        container_name: 'caddy'
+        hostname: caddy
+        restart: always
+        ports:
+            - '0.0.0.0:443:443'
+            - '0.0.0.0:80:80'
+        networks:
+            - remnawave-network
+        volumes:
+            - ./Caddyfile:/etc/caddy/Caddyfile
+            - caddy-ssl-data:/data
+networks:
+    remnawave-network:
+        name: remnawave-network
+        driver: bridge
+        external: true
+volumes:
+    caddy-ssl-data:
+        driver: local
+        external: false
+        name: caddy-ssl-data
+```
+
+```bash title="启动 Caddy"
+docker compose up -d && docker compose logs -f -t
+```
+
+</Method>
+
+</Section>
+
+<Section title="检查" description="通过域名打开管理后台" icon="CircleCheck">
+
+在浏览器中打开 `https://shop.domain.com`，应显示管理后台页面。如果正常，请返回[首次登录](/zh/docs/getting-started/installation#第-8-步首次登录)步骤并创建所有者账户。
+
+</Section>

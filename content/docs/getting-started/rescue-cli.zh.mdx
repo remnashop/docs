@@ -1,0 +1,57 @@
+---
+translatedFrom: '4d64c2499e4e'
+title: 救援 CLI
+icon: LifeBuoy
+navTitle: 救援
+---
+
+<Section title="打开 CLI" description="何时需要以及如何启动" icon="Terminal">
+
+当无法再登录管理后台时，救援 CLI 可以帮您恢复访问：密码登录被关闭、所有者被 IP 白名单挡在外面、密码丢失，或 `APP_CRYPT_KEY` 被更改。它在服务器上运行，不需要管理后台的会话。
+
+```bash title="打开救援 CLI"
+cd /opt/remnashop && docker compose run --rm remnashop cli
+```
+
+该命令会在现有容器旁启动一个一次性容器，退出时自动删除。它不执行数据库迁移，也不检查 `APP_CRYPT_KEY`，因此即使 `remnashop` 容器不断重启也能使用。
+
+</Section>
+
+<Section title="操作" description="各菜单项的作用" icon="ListChecks">
+
+| 菜单项 | 作用 | 使用场景 |
+| ---- | ------ | ----------- |
+| 1 | Enable password authentication（启用密码登录） | 管理后台关闭了密码登录，而其他登录方式都不可用。 |
+| 2 | Restore backup（恢复备份） | 从备份目录或指定路径中的转储文件恢复数据库。其他所有数据库连接会被断开，当前数据库会被覆盖。 |
+| 3 | Reset owner access（重置所有者访问） | 为所有者生成新密码，清空 IP 白名单，注销所有会话，移除通行密钥（passkey）、已关联的 OAuth 账户和 Telegram。API token 会保留。密码登录会被开启。 |
+| 4 | Reset encrypted secrets（重置加密数据） | `APP_CRYPT_KEY` 与数据库不再匹配。清除机器人 token 和代理、支付网关凭据（网关会被关闭）、OAuth 客户端、SMTP 密码、验证码密钥和 Web Push 密钥。 |
+| 5 | Migrate data from the old version（迁移旧版本数据） | 旧版本（任意 0.x）的数据库没有自动迁移，或迁移因错误中止；用于手动执行迁移。见[更新](/zh/docs/getting-started/updating#从-0x-迁移到-10)。 |
+| 6 | Roll back the migration（回滚迁移） | 删除新的数据库结构，并从 `legacy` schema 恢复旧版本数据，用于退回旧版本。 |
+| 7 | Delete old-version data（删除旧版本数据） | 确认 1.0 运行正常后，永久删除包含旧版本数据的 `legacy` schema。 |
+| 8 | Switch off custom colors and CSS（关闭自定义颜色和 CSS） | 自定义 CSS 或界面颜色导致管理后台或用户中心无法正常显示。关闭两者的高级外观设置；颜色和 CSS 仍会保留。 |
+| 9 | Show the setup code（显示设置码） | 显示创建所有者账户所需的设置码。 |
+
+第 1–4 项和第 8 项会记录到审计日志中。
+
+</Section>
+
+<Section title="APP_CRYPT_KEY 被更改" description="容器拒绝启动" icon="KeyRound">
+
+如果 `APP_CRYPT_KEY` 与初始化数据库时使用的密钥不一致，容器会在启动时停止，并报错 `APP_CRYPT_KEY does not decrypt ...`。
+
+<Callout type="idea">
+最好的办法是把旧密钥放回 `.env`：不会丢失任何数据。
+</Callout>
+
+如果旧密钥已经丢失：
+
+1. 打开救援 CLI 并选择 **4. Reset encrypted secrets**。
+2. 再次打开并选择 **3. Reset owner access**，因为管理人员的密码也与该密钥绑定。请保存新密码。
+3. 重启：`docker compose up -d`。
+4. 登录管理后台，重新填写机器人 token、支付网关凭据以及 OAuth 和 SMTP 设置。
+
+<Callout type="warn">
+使用旧密钥创建的备份无法用新密钥恢复。
+</Callout>
+
+</Section>

@@ -1,0 +1,155 @@
+---
+translatedFrom: 'c50d56389799'
+title: 扩展
+icon: Gauge
+---
+
+<Section title="进程" description="Remnashop 的组成" icon="Boxes">
+
+Remnashop 运行在多个容器中。每个 Python 进程使用一个 CPU 核心，因此只有增加进程数，更多核心才有意义。
+
+| 容器 | 作用 | 内存 | 必填 |
+| --------------------- | -------------------------------------------------------------------- | -------------- | -------------- |
+| `remnashop` | API、管理后台、Remnawave 面板和支付网关的 webhook | 220–450 MB | 是 |
+| `remnashop-worker` | 后台任务：事件、通知、群发、同步 | 每个进程约 180 MB | 是 |
+| `remnashop-scheduler` | 触发计划任务 | 约 140 MB | 是，且只能有一个 |
+| `remnashop-telegram` | Telegram 机器人 | 340–390 MB | 否 |
+| `remnashop-admin-api` | 仅供管理后台使用的独立 api | 220–390 MB | 否，默认关闭 |
+
+</Section>
+
+<Section title="扩展什么" description="按现象判断" icon="Activity">
+
+| 现象 | 处理方法 |
+| ------- | ---------- |
+| 管理后台和用户中心响应需要数秒，`remnashop` 容器的 CPU 接近 100% | 提高 `APP_WORKERS`，或启用管理后台专用 api |
+| 通知和群发延迟，`remnashop-worker` 的 CPU 接近 100% | 提高 `WORKER_PROCESSES` |
+| 机器人响应慢，`remnashop-telegram` 日志中出现 503 响应 | 机器人受 CPU 限制：不要让它与 api 和 `worker` 共用核心，并确认 `LOG_LEVEL=INFO` |
+| 日志中出现 `connection pool exhausted` 或连接池超时 | 重新计算数据库连接数（见下文）并提高 `DATABASE_MAX_CONNECTIONS` |
+
+从成本低的方案开始：先在同一台服务器上增加进程，再启用管理后台专用 api，最后换用 4–8 核的服务器和外部 PostgreSQL。
+
+</Section>
+
+<Section title="增加进程" description="APP_WORKERS 与 WORKER_PROCESSES" icon="Cpu">
+
+在 Remnashop 的 `.env` 中设置进程数，大致为每个进程一个核心：
+
+```bash title=".env 内容"
+# api processes (uvicorn --workers)
+APP_WORKERS=2
+
+# worker processes; each runs up to WORKER_MAX_ASYNC_TASKS tasks at once
+WORKER_PROCESSES=2
+```
+
+```bash title="应用更改"
+cd /opt/remnashop && docker compose up -d
+```
+
+<Callout type="idea">
+如果启用了 `remnashop-admin-api`，`APP_WORKERS` 对它同样生效。`scheduler` 始终只能有一个：多个副本会重复执行计划任务。
+</Callout>
+
+</Section>
+
+<Section title="数据库连接" description="DATABASE_MAX_CONNECTIONS" icon="Database">
+
+每个进程最多打开 `DATABASE_POOL_SIZE + DATABASE_MAX_OVERFLOW` 个连接，默认为 10 + 20 = 30。所有连接的总和，加上为迁移、备份和救援 CLI 预留的余量，必须不超过 `DATABASE_MAX_CONNECTIONS`（默认 200）：
+
+```text title="计算"
+30 × (APP_WORKERS            # api
+    + APP_WORKERS            # admin-api, if enabled
+    + 1                      # telegram, if running
+    + WORKER_PROCESSES       # worker
+    + 1)                     # scheduler
+  + ~10 headroom  ≤  DATABASE_MAX_CONNECTIONS
+```
+
+例如，`APP_WORKERS=2`、启用 admin-api 且 `WORKER_PROCESSES=2` 时，结果为 30 × 8 + 10 = 250，应将 `DATABASE_MAX_CONNECTIONS` 提高到 260 或缩小连接池。
+
+<Callout type="warn">
+`DATABASE_MAX_CONNECTIONS` 对外部数据库不起作用：连接上限由该数据库的所有者设定。
+</Callout>
+
+</Section>
+
+<Section title="管理后台专用 api" description="COMPOSE_PROFILES=admin-api" icon="Split">
+
+使用同一镜像的第二个 api 容器只为管理后台服务。当用户中心、机器人或 webhook 使主 api 负载较高时，管理后台仍能正常响应。小型商店不需要它。
+
+在 Remnashop 的 `.env` 中启用并重启：
+
+```bash title=".env 内容"
+COMPOSE_PROFILES=admin-api
+```
+
+```bash title="启动"
+cd /opt/remnashop && docker compose up -d
+```
+
+然后在反向代理中，将 webhook 以外的所有请求转发到 `remnashop-admin-api`。Remnawave 面板和支付网关的 webhook 仍由 `remnashop` 处理，Telegram webhook 仍由 `remnashop-telegram` 处理。以 Caddy 为例：
+
+```text title="Caddyfile"
+https://SHOP_DOMAIN {
+        encode
+        handle /api/v1/telegram {
+                reverse_proxy http://remnashop-telegram:5001
+        }
+        handle /api/v1/remnawave {
+                reverse_proxy http://remnashop:5000
+        }
+        handle /api/v1/payments/* {
+                reverse_proxy http://remnashop:5000
+        }
+        handle /metrics {
+                respond 404
+        }
+        handle {
+                reverse_proxy http://remnashop-admin-api:5000
+        }
+}
+```
+
+<Callout type="idea">
+如果代理不在 Docker 中运行，请使用 `127.0.0.1:5002`（端口由 `ADMIN_API_PORT` 设置）。对于 Nginx 和 Traefik，请参照[现成配置](/zh/docs/reverse-proxy)添加相同的路由。
+</Callout>
+
+<Callout type="warn">
+同一台服务器上的用户中心通过 Docker 网络直接访问 `remnashop`，不会给管理后台专用 api 增加负载。独立服务器上的用户中心经由 Remnashop 域名访问，与管理后台一起进入 `remnashop-admin-api`。
+</Callout>
+
+</Section>
+
+<Section title="不使用 Telegram 机器人" description="仅使用用户中心" icon="BotOff">
+
+如果客户只使用用户中心，可以不运行 `remnashop-telegram` 容器：没有其他容器依赖它，服务器可释放 340–390 MB 内存。
+
+在 `docker-compose.yml` 旁创建 `docker-compose.override.yml`。Docker Compose 会自动读取它，更新 Remnashop 时也不会覆盖它：
+
+```yaml title="docker-compose.override.yml"
+services:
+  remnashop-telegram:
+    profiles: ["bot"]
+```
+
+```bash title="停止机器人"
+cd /opt/remnashop && docker compose rm -sf remnashop-telegram && docker compose up -d
+```
+
+要恢复机器人，请删除 `docker-compose.override.yml` 并运行 `docker compose up -d`。
+
+没有机器人容器时，以下功能不可用：
+
+* 机器人本身及其 Mini App 按钮；
+* 通过机器人确认登录用户中心。
+
+通过 Telegram OAuth、Google、Yandex 和邮箱验证码登录用户中心不受影响。
+
+未设置机器人 token 时，客户通知通过邮件发送（在用户中心开启通知的客户还会收到 Web Push），管理员通知则显示在管理后台并通过 Web Push 发送。
+
+<Callout type="warn">
+机器人关闭期间，不要在管理后台填写机器人 token：没有运行中的容器，webhook 就不会被设置，“Needs attention”（需要关注） 中会出现 “Telegram bot webhook is not working”（Telegram 机器人 webhook 无法工作） 警告。概览中的进程卡片会显示 `telegram` 未运行，这是正常的。
+</Callout>
+
+</Section>

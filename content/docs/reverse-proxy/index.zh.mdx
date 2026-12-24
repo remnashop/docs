@@ -1,0 +1,62 @@
+---
+translatedFrom: '7f2e14cc9b6e'
+title: 概览
+icon: Route
+---
+
+Remnashop 通过反向代理访问：反向代理负责域名的 TLS 终止，并将请求转发到 Remnashop 的容器。
+
+<Callout type="warn">
+Remnashop 及其组件不能部署在子路径下，例如 `location /remnashop` 或 `location /remnawave`。
+</Callout>
+
+<Callout type="error">
+不支持 SSH 端口转发。请使用下列反向代理之一。
+</Callout>
+
+<Callout type="idea">
+继续之前，您需要一个已注册的域名。
+</Callout>
+
+<Section title="代理指向哪里" description="APP_DOMAIN 域名的路由" icon="Split">
+
+Remnashop 由两个容器接收请求。Telegram webhook 发往机器人容器，其余请求发往主容器：
+
+| 路径 | 容器 | 用途 |
+| ------------------ | ------------------------- | -------------------------------------------------------- |
+| `/api/v1/telegram` | `remnashop-telegram:5001` | Telegram webhook |
+| `/` | `remnashop:5000` | 管理后台、API、支付和 Remnawave 的 webhook |
+
+<Callout type="idea">
+`remnashop` 和 `remnashop-telegram` 这两个名称只能在 Docker 网络内解析。如果代理不在 Docker 中运行，请使用 `127.0.0.1:5000` 和 `127.0.0.1:5001`。
+</Callout>
+
+<Callout type="idea">
+用户中心有独立的域名，全部请求代理到 `remnashop-cabinet:80`，见[用户中心](/zh/docs/getting-started/web-cabinet#第-6-步反向代理)。
+</Callout>
+
+<Callout type="warn" title="从 0.x 升级？">
+在旧版本中，所有请求都发往 `remnashop:5000`。请保留该路由，并添加 `/api/v1/telegram` → `remnashop-telegram:5001`，否则机器人收不到消息。在 0.7–0.8 中端口 `5001` 是数据库，如果旧规则中有它，请删除。完整迁移步骤见[更新](/zh/docs/getting-started/updating)。
+</Callout>
+
+</Section>
+
+<Section title="选择代理" description="三种均可" icon="Route">
+
+<Cards>
+  <Card title="Caddy" href="/zh/docs/reverse-proxy/caddy">
+    配置最短，适合从零开始
+  </Card>
+  <Card title="Nginx" href="/zh/docs/reverse-proxy/nginx">
+    配置灵活，适合服务器上已运行 Nginx 的情况
+  </Card>
+  <Card title="Traefik" href="/zh/docs/reverse-proxy/traefik">
+    动态路由，适合服务器上已运行 Traefik 的情况
+  </Card>
+</Cards>
+
+<Callout type="warn">
+如果域名经过 Cloudflare 代理（橙色云朵），还需按照 [Cloudflare](/zh/docs/reverse-proxy/cloudflare) 页面进行配置，否则 Remnashop 看到的是 Cloudflare 的地址，而不是客户端的地址。
+</Callout>
+
+</Section>
