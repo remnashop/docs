@@ -5,6 +5,54 @@ icon: Sparkles
 
 <Release current>
 
+## 1.3.1 (December 24, 2026)
+
+Release of Remnashop 1.3.1, web cabinet 1.3.1 and subscription page 1.1.1.
+
+**Update order:**
+
+1. Update Remnashop. The database migration is applied automatically when `api` starts, no manual steps are needed.
+2. Update the web cabinet to 1.3.1.
+3. Update the subscription page to 1.1.1, if it is installed.
+
+Remnashop 1.3.1 works with web cabinet 1.3.0 and subscription page 1.1.0. Update the web cabinet before the subscription page: with web cabinet 1.3.0, the renew button on subscription page 1.1.1 opens the cabinet's home page instead of the renewal.
+
+**New features:**
+
+* **Your own texts and languages in the web cabinet.** Interface texts can be replaced and a new language added with files in a `locales` folder, without building an image. See [“Web cabinet”, step 9](/docs/getting-started/web-cabinet#step-9-your-own-texts-and-languages).
+* **Renewal from the subscription page.** When `remnashop.json` sets `cabinetUrl`, the renew button opens the renewal of this very subscription in the web cabinet instead of the catalog, where a customer could buy a second one. A working subscription now has the button too, except one with no expiry date. The file needs no changes: a `renewUrl` with the address of the web cabinet's purchase page counts as not set, any other link works as before.
+* **Telegram channel in its own card** (Settings → Telegram bot → Telegram channel). The channel's ID and link can be set and changed without turning on the required subscription: broadcast posts go to the same channel. The bot must be an admin of the channel, which is checked when a new ID is saved. The channel cannot be removed while the subscription to it is required.
+* **PWA icon that fills the shape on Android** (Settings → Appearance → “Fill the icon shape on Android”). An uploaded icon fills the whole shape, without a white backdrop. Suits an icon with an opaque background to the edges and the artwork inside the central circle (80%). Off by default.
+
+**Behavior changes:**
+
+* **Broadcasts:** text messages and channel posts are sent without link previews. The links themselves stay clickable.
+* **Broadcasts:** the Telegram test message is sent in the language open in the editor, not in the admin's account language. If that language has no text, the broadcast's default language is used.
+* **Turnstile captcha for email sign-in:** with web cabinet 1.3.1, a check is accepted only if it was solved for email sign-in; web cabinet 1.3.0 works as before. If `CABINET_DOMAIN` is set, Cloudflare's reply must name that domain.
+
+**API changes:**
+
+* `PUT /settings/bot/channel` is a new route that sets the Telegram channel.
+* `PUT /settings/bot/requirements`: omitting `channel_id` or `channel_url` keeps the saved value; it used to be cleared. To clear a value, send `null`; while the subscription to the channel is required, such a request is rejected.
+* The appearance settings gain an `app_icon_maskable` field.
+* `POST /broadcasts/{id}/actions/send-test` requires a `locale` field. The route is used by the dashboard and is not available to API tokens, so third-party integrations are not affected.
+
+**Fixes:**
+
+* **Dashboard:** a logo or PWA icon close to 1 MB uploads without an error.
+* **Dashboard:** a subscription or promo code that expires today is no longer labeled as expiring tomorrow.
+* **Dashboard:** the broadcast editor's buttons stay inside the panel on a tablet, and the limit of 10 buttons is stated in the section's description.
+* **Dashboard:** the “Copied” hint no longer overlaps the row's text.
+* **Dashboard and web cabinet:** the edges of lists and cards display correctly in Chrome and Android WebView before version 120.
+* **Web cabinet:** the bottom navigation bar is opaque, so page content does not show through on devices where background blur does not work.
+* **Web cabinet:** the names of the cisPay, 2328.io and ReCrypto payment methods are shown.
+* **Web cabinet and subscription page:** the button glow is shown in the shop's primary color in Android WebView before version 111.
+* **Subscription page:** the browser no longer offers to translate a page already shown in the customer's language. The loading error screen is shown in the customer's language (Russian or English).
+
+</Release>
+
+<Release tag="v1.3.0">
+
 ## 1.3.0 (December 23, 2026)
 
 Release of Remnashop 1.3.0, web cabinet 1.3.0 and subscription page 1.1.0.

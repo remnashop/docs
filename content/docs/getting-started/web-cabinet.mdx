@@ -285,6 +285,72 @@ The subscription page can take the cabinet's style — see [subscription page](/
 
 </Section>
 
+<Section title="Step 9: Your own texts and languages" description="Optional step" icon="Languages">
+
+You can replace the web cabinet's interface texts with your own and add a new language. The files with the texts go into a `locales` folder next to `docker-compose.yml`. Available from web cabinet 1.3.1.
+
+Create the folder:
+
+```bash title="Folder for the texts"
+mkdir -p /opt/remnashop/cabinet/locales && cd /opt/remnashop/cabinet
+```
+
+Mount it in `docker-compose.yml`: uncomment the `volumes` lines or, if the file was downloaded before version 1.3.1, add them to the `remnashop-cabinet` service:
+
+```yaml title="docker-compose.yml"
+services:
+  remnashop-cabinet:
+    volumes:
+      - ./locales:/usr/share/nginx/html/locales:ro
+```
+
+**Changing texts.** Create `locales/en.json` or `locales/ru.json` with only the keys you want to change. The cabinet takes every other text from its own version, so new texts appear after an update without editing the file.
+
+```json title="locales/en.json"
+{
+  "nav": {
+    "purchase": "Plans",
+    "referral": "Friends"
+  }
+}
+```
+
+All keys are listed in the built-in [en.json](https://github.com/remnashop/cabinet/blob/main/src/shared/i18n/locales/en.json) and [ru.json](https://github.com/remnashop/cabinet/blob/main/src/shared/i18n/locales/ru.json). Keep the nesting of the keys and variables such as `{{amount}}`: the cabinet replaces them with values.
+
+**A new language.** Download the English file under the new language's code and translate the values:
+
+```bash title="Example for German"
+curl -o locales/de.json https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/src/shared/i18n/locales/en.json
+```
+
+For Belarusian, Czech, Polish, Romanian, Serbian and Ukrainian, download the Russian file: the English one lacks some of the plural forms these languages need, and some phrases with numbers would stay in English.
+
+```bash title="Example for Ukrainian"
+curl -o locales/uk.json https://raw.githubusercontent.com/remnashop/cabinet/refs/heads/main/src/shared/i18n/locales/ru.json
+```
+
+Keys ending in `_one`, `_few`, `_many` and `_other` are forms of one phrase for different numbers, such as “1 day” and “5 days”. Translate each of them.
+
+The language appears in the cabinet's language menu. Texts that are missing from the file or left empty are shown in English. This also applies to texts added in later cabinet versions.
+
+The file name is the two-letter language code: `uk` for Ukrainian, not `ua`, and `kk` for Kazakh, not `kz`. Allowed codes: `az`, `be`, `bg`, `cs`, `da`, `de`, `el`, `en`, `es`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `kk`, `ko`, `ms`, `nl`, `no`, `pl`, `pt`, `ro`, `ru`, `sr`, `sv`, `tg`, `th`, `tr`, `uk`, `uz`, `vi`, `zh`. Right-to-left languages are not supported.
+
+<Callout type="idea">
+These files change only the cabinet's interface. The texts of the bot, emails and notifications are translated separately: add the language in the dashboard (“Settings” → “Languages & texts”) and translate them there; until then they stay in English. Plan names, documents and the connect guide are translated in their own sections.
+</Callout>
+
+Apply the changes and check the log:
+
+```bash title="Apply the changes"
+docker compose up -d --force-recreate && sleep 3 && docker compose logs remnashop-cabinet | grep "is ignored"
+```
+
+A file with a JSON error, an unknown language code or no read permission is left out, and the log shows a `locales/uk.json is ignored` line with the reason. If there are no such lines, every file is in use.
+
+After editing texts in a file that is already in use, reloading the cabinet page is enough. After adding or removing a file, or fixing one that was left out, run the command again.
+
+</Section>
+
 <Section title="Check" description="The cabinet opens by its domain" icon="CircleCheck">
 
 Open `https://cabinet.domain.com` in a browser, the cabinet's sign-in page should appear. Sign in with any enabled method.
