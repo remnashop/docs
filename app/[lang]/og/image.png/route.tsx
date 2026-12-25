@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { OgCard, ogFonts, ogSize } from '@/lib/og-card';
+import { OgCard, ogFonts, ogLanguage, ogSize } from '@/lib/og-card';
 import { siteUrl } from '@/lib/shared';
 import { getLanding } from '@/lib/landing-content';
 import { i18n } from '@/lib/i18n';
@@ -8,7 +8,7 @@ export const revalidate = false;
 
 export async function GET(_req: Request, { params }: RouteContext<'/[lang]/og/image.png'>) {
   const { lang } = await params;
-  const landing = getLanding(lang);
+  const landing = getLanding(ogLanguage(lang));
 
   return new ImageResponse(
     <OgCard title={landing.hero.title} footer={new URL(siteUrl).host} />,

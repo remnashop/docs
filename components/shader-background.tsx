@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { Zap, ZapOff } from 'lucide-react';
+import { getUiText } from '@/lib/ui-text';
 
 
 // Flat rgb triplets of #0f1629, #050d0d, #ffffff, #998066: the cosine gradient's a, b, c, d.
@@ -332,8 +333,8 @@ export function ShaderBackground({ lang }: { lang: string }) {
     };
   }, [muted]);
 
-  const ru = lang === 'ru';
-  const label = muted ? (ru ? 'Включить анимацию фона' : 'Turn the background on') : ru ? 'Выключить анимацию фона' : 'Turn the background off';
+  const text = getUiText(lang);
+  const label = muted ? text.backgroundOn : text.backgroundOff;
 
   return (
     <>
@@ -347,7 +348,7 @@ export function ShaderBackground({ lang }: { lang: string }) {
         onClick={() => writeMuted(!muted)}
         aria-label={label}
         title={label}
-        className="border-fd-border text-fd-muted-foreground hover:text-fd-foreground fixed right-4 bottom-4 z-40 flex size-9 items-center justify-center rounded-full border bg-white/[0.05] backdrop-blur-md transition-colors hover:bg-white/[0.08]"
+        className="border-fd-border text-fd-muted-foreground hover:text-fd-foreground fixed end-4 bottom-4 z-40 flex size-9 items-center justify-center rounded-full border bg-white/[0.05] backdrop-blur-md transition-colors hover:bg-white/[0.08]"
       >
         {muted ? <ZapOff className="size-[17px]" /> : <Zap className="size-[17px]" />}
       </button>

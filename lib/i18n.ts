@@ -7,6 +7,20 @@ export const i18n = defineI18n({
   parser: 'dot',
 });
 
+type LocaleInfo = { dir: 'ltr' | 'rtl'; html: string; og: string };
+
+const localeInfo: Record<string, LocaleInfo> = {
+  en: { dir: 'ltr', html: 'en', og: 'en_US' },
+  ru: { dir: 'ltr', html: 'ru', og: 'ru_RU' },
+  fa: { dir: 'rtl', html: 'fa', og: 'fa_IR' },
+  // the region picks Simplified glyphs over Japanese ones
+  zh: { dir: 'ltr', html: 'zh-CN', og: 'zh_CN' },
+};
+
+export function getLocaleInfo(lang: string): LocaleInfo {
+  return localeInfo[lang] ?? localeInfo.en;
+}
+
 /** The default locale is served without a prefix, every other locale keeps one. */
 export function withLocale(lang: string, path: string) {
   return lang === i18n.defaultLanguage ? path : `/${lang}${path}`;

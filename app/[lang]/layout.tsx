@@ -1,6 +1,6 @@
-import { Inter } from 'next/font/google';
+import { Inter, Vazirmatn } from 'next/font/google';
 import { Provider } from '@/components/provider';
-import { i18n, localeRedirectScript, withLocale } from '@/lib/i18n';
+import { getLocaleInfo, i18n, localeRedirectScript, withLocale } from '@/lib/i18n';
 import { appName, siteUrl } from '@/lib/shared';
 import { getLanding } from '@/lib/landing-content';
 import type { Metadata, Viewport } from 'next';
@@ -8,6 +8,12 @@ import '../global.css';
 
 const inter = Inter({
   subsets: ['latin', 'cyrillic'],
+});
+
+// Inter has no Arabic script; Chinese falls through to the system's own fonts, a web one weighs megabytes.
+const vazirmatn = Vazirmatn({
+  subsets: ['arabic'],
+  preload: false,
 });
 
 // Tints the browser chrome in Safari and on mobile; matches the page canvas.
@@ -37,7 +43,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
       title: appName,
       description: subtitle,
       url: withLocale(lang, '/'),
-      locale: lang === 'ru' ? 'ru_RU' : 'en_US',
+      locale: getLocaleInfo(lang).og,
       images: [{ url: image, width: 1200, height: 630 }],
     },
     twitter: {
@@ -55,9 +61,11 @@ export function generateStaticParams() {
 
 export default async function Layout({ params, children }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;
+  const { dir, html } = getLocaleInfo(lang);
+  const font = lang === 'fa' ? vazirmatn : inter;
 
   return (
-    <html lang={lang} className={`dark ${inter.className}`} suppressHydrationWarning>
+    <html lang={html} dir={dir} className={`dark ${font.className}`} suppressHydrationWarning>
       <head>
         {/* Must stay synchronous and first: it redirects before the body paints. */}
         <script dangerouslySetInnerHTML={{ __html: localeRedirectScript() }} />

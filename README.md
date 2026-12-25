@@ -51,7 +51,21 @@ The English version of a page is the file without a suffix (`installation.mdx`),
 carries a locale suffix (`installation.ru.mdx`). Section order and titles come from `meta.json`
 and `meta.ru.json`.
 
-Interface translations (not content) live in `lib/translations.ts`.
+Interface translations (not content) live in `lib/translations.ts` (Fumadocs' labels),
+`lib/ui-text.ts` (the site's own ones) and `lib/landing-content.ts` (the landing page).
+
+A page without a file in some language is shown in English with a note.
+
+A translation can carry `translatedFrom` in its frontmatter: the hash of the English file it was
+made from. Once the English page changes, the translated one shows that it may be behind. After
+bringing a translation in line, stamp it again:
+
+```bash
+npm run translations:stamp -- fa            # every page of the language
+npm run translations:stamp -- fa updating   # only the pages whose path contains "updating"
+```
+
+To add a language, add it to `languages` and `localeInfo` in `lib/i18n.ts` and to the files above.
 
 ## Build
 

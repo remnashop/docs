@@ -180,6 +180,34 @@ html[lang='en'] #nd-nav [data-search-full] ~ button::after {
   content: 'EN';
 }
 
+html[lang='fa'] #nd-nav [data-search-full] ~ button::after {
+  content: 'FA';
+}
+
+html[lang='zh-CN'] #nd-nav [data-search-full] ~ button::after {
+  content: 'ZH';
+}
+
+/* commands, paths and code read left to right in any language */
+[dir='rtl'] :is(figure.shiki, pre, code, kbd) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+[dir='rtl'] :is(figure.shiki, pre) {
+  text-align: left;
+}
+
+/* a block's title may be a sentence, its own first letter sets the word order */
+[dir='rtl'] figure.shiki figcaption {
+  unicode-bidi: plaintext;
+}
+
+/* spacing between letters breaks the joined Arabic script */
+[dir='rtl'] * {
+  letter-spacing: normal !important;
+}
+
 #nd-nav a[aria-label] {
   display: grid;
   place-items: center;
@@ -304,7 +332,8 @@ html[lang='en'] #nd-nav [data-search-full] ~ button::after {
   #nd-page {
     width: calc(100% - 0.75rem);
     height: calc(100dvh - var(--fd-docs-row-3) - 1.5rem);
-    margin: 0.75rem 0.75rem 0.75rem 0;
+    margin-block: 0.75rem;
+    margin-inline: 0 0.75rem;
     overflow: hidden;
     padding-bottom: 0;
   }
@@ -500,6 +529,14 @@ html[lang='en'] #nd-nav [data-search-full] ~ button::after {
   .docs-scroll {
     margin-inline: -2rem;
     padding-inline: 1.25rem;
+  }
+}
+
+/* the scrollbar is on the left there */
+@media (min-width: 768px) {
+  [dir='rtl'] .docs-scroll {
+    -webkit-mask-position: right top, left top;
+    mask-position: right top, left top;
   }
 }
 
